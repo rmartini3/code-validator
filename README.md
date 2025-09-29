@@ -47,17 +47,13 @@ Como este é um projeto puramente front-end (na V1), você pode executá-lo de d
 3.  **Opção A (Recomendado):** Use um servidor local (como o `Live Server` do VS Code) para servir os arquivos. Isso garante que os módulos JavaScript (`type="module"`) funcionem corretamente.
 4.  **Opção B:** Abra o arquivo `index.html` diretamente no seu navegador de preferência (Chrome, Firefox, etc.).
 
-##  acknowledgements
+##  Recursos
 
 Este projeto utiliza e se baseia nos padrões e ferramentas fornecidos pelo **World Wide Web Consortium (W3C)** e pela **Web Accessibility Initiative (WAI)** para garantir a qualidade e a precisão das validações.
 
 - W3C Validator
 - WAI Tutorials
 
-## 📜 Licença
-
-Este projeto está licenciado sob a Licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
-
 ---
 
-Desenvolvido com ❤️ por Rafael Martiniano
+Desenvolvido por Rafael Martiniano
