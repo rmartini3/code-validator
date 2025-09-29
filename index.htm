@@ -120,18 +120,13 @@
         </main>
 
         <section class="results-panel">
-            <div class="chat-header">
-                <h2><i class="fas fa-robot"></i> Assistente de Análise</h2>
-            </div>
-            <div id="chatBox" class="chat-box">
-                <!-- Mensagens do assistente aparecerão aqui -->
-            </div>
-            <div class="results-footer">
-                <div class="chat-input-group">
-                    <input type="text" id="chatInput" placeholder="Pergunte algo ao assistente...">
-                    <button id="chatSendButton" class="btn-icon" aria-label="Enviar Mensagem"><i class="fas fa-paper-plane"></i></button>
+            <div class="output-panel panel">
+                <h3><i class="fas fa-robot"></i> Chat do Assistente RPA</h3>
+                <div id="chatBox" class="chat-box">
+                    </div>
+                <div class="popup-actions mt-10">
+                    <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar Chat</button>
                 </div>
-                <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar Chat</button>
             </div>
         </section>
 
