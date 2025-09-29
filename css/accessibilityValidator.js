@@ -1,1 +1,0 @@
-/* This file is intentionally left blank as its contents were moved to js/validators/accessibilityValidator.js */

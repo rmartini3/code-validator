@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Uma ferramenta de desenvolvedor para validar e analisar código com uma interface moderna e responsiva.">
+    <title>Dev Validator - Análise de Código</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div id="loader-overlay" class="loader-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <h1>Validador de Códigos</h1>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle" class="btn-icon" aria-label="Alternar Tema">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <ul class="language-list">
+                <li>
+                    <button class="lang-icon" data-lang="html" aria-label="HTML">
+                        <i class="fa-brands fa-html5"></i>
+                        <span>HTML</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="lang-icon" data-lang="css" aria-label="CSS">
+                        <i class="fa-brands fa-css3-alt"></i>
+                        <span>CSS</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="lang-icon" data-lang="javascript" aria-label="JavaScript">
+                        <i class="fa-brands fa-js"></i>
+                        <span>JavaScript</span>
+                    </button>
+                </li>
+            </ul>
+            <button id="sidebarToggle" class="btn-icon sidebar-toggle" aria-label="Recolher Barra Lateral">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <div class="editor-panel">
+                <div class="editor-header">
+                    <div class="input-mode-tabs">
+                        <button class="tab-btn active" data-mode="code">Editor</button>
+                        <button class="tab-btn" data-mode="upload">Upload</button>
+                        <button class="tab-btn" data-mode="url">URL</button>
+                        <button class="tab-btn" data-mode="settings"><i class="fas fa-cog"></i> Configurações</button>
+                    </div>
+                    <div class="editor-actions">
+                        <button id="runButton" class="btn-primary"><i class="fas fa-play"></i> Validar Código</button>
+                        <button id="formatButton" class="btn-secondary"><i class="fas fa-magic"></i> Embelezar</button>
+                        <button id="examplesButton" class="btn-secondary"><i class="fas fa-file-code"></i> Exemplos</button>
+                        <button id="clearEditorButton" class="btn-secondary"><i class="fas fa-trash"></i> Limpar</button>
+                    </div>
+                </div>
+                <div id="input-mode-code" class="input-mode-panel active">
+                    <textarea id="codeInput" placeholder="Cole seu código aqui..."></textarea>
+                </div>
+                <div id="input-mode-upload" class="input-mode-panel">
+                    <div id="dropZone" class="drop-zone">
+                        <i class="fas fa-file-upload"></i>
+                        <p>Arraste e solte um arquivo aqui</p>
+                        <span>ou</span>
+                        <label for="fileInput" class="btn-secondary">Selecione um arquivo</label>
+                        <input type="file" id="fileInput" class="file-input" hidden>
+                    </div>
+                </div>
+                <div id="input-mode-url" class="input-mode-panel">
+                    <div class="url-input-container">
+                        <p class="panel-description">Insira a URL de um site para carregar seu código-fonte.</p>
+                        <div class="url-input-group">
+                            <label for="urlInput" class="sr-only">URL do site</label>
+                            <input type="url" id="urlInput" placeholder="https://example.com" inputmode="url">
+                            <button id="fetchUrlButton" class="btn-secondary">Buscar</button>
+                        </div>
+                        <p class="disclaimer">Nota: A busca de URL é simulada no front-end. Apenas 'https://example.com' retornará um conteúdo de exemplo devido a restrições de CORS.</p>
+                    </div>
+                </div>
+                <div id="input-mode-settings" class="input-mode-panel">
+                    <div class="settings-container">
+                        <h2>Opções de Validação</h2>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <label for="checkIndentation">Verificação de Indentação</label>
+                                <p>Analisa a consistência da indentação no código.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="checkIndentation" checked><span class="slider round"></span></label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <label for="checkAccessibility">Verificação de Acessibilidade (HTML)</label>
+                                <p>Verifica problemas comuns de acessibilidade (a11y).</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" id="checkAccessibility" checked><span class="slider round"></span></label>
+                        </div>
+                        <h2 class="settings-subtitle">Cenários Comuns (Playbooks)</h2>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <label for="playbookSelect">Carregar exemplo de código</label>
+                                <p>Use para testar validações específicas.</p>
+                            </div>
+                            <select id="playbookSelect" class="select-box">
+                                <option value="">Selecione um cenário...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <section class="results-panel">
+                <div class="output-panel panel">
+                    <h3><i class="fas fa-clipboard-check"></i> Resultados da Validação</h3>
+                    <div id="resultsBox" class="results-box">
+                        <div id="errorsContent" class="result-category"></div>
+                        <div id="warningsContent" class="result-category"></div>
+                        <div id="suggestionsContent" class="result-category"></div>
+                    </div>
+                    <div class="results-actions mt-10">
+                        <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar Resultados</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2025 Dev Validator. Feito com <i class="fas fa-heart"></i> para desenvolvedores.</p>
+            <div class="footer-links">
+                <a href="#">Documentação</a>
+                <a href="#">Contato</a>
+            </div>
+        </footer>
+    </div>
+
+    <div id="popupOverlay" class="popup-overlay hidden"></div>
+    <div id="examplesPopup" class="popup">
+        <div class="popup-header">
+            <h3 id="popupTitle">Exemplos</h3>
+            <button id="closePopup" class="btn-icon">&times;</button>
+        </div>
+        <div id="popupContent" class="popup-content"></div>
+        <div id="popupActions" class="popup-actions">
+            <button id="copyExample" class="btn-secondary"><i class="fas fa-copy"></i> Copiar</button>
+            <button id="useExample" class="btn-primary"><i class="fas fa-paste"></i> Usar</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js" integrity="sha512-QEWHGkUfI/yB1VlG9XyI2m/3Cj9QAAjjugZ2j02ZpXb8LqjG8yIAY06j6I7p2jS19P6VjP0T1J6aE/6yI293Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-html.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-babel.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-postcss.js"></script>
+    <script src="js/main.js" type="module"></script>
+</body>
+</html>
