@@ -171,47 +171,15 @@ button {
 
 /* --- Painel de Resultados --- */
 .results-panel {
-    overflow: hidden; /* Garante que o conteúdo não vaze */
-}
-
-.results-tabs {
     display: flex;
-    background-color: var(--background-primary);
-    padding: 5px 10px 0;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.results-tabs .tab-btn {
-    background: none;
-    border: none;
-    padding: 10px 15px;
-    color: var(--text-secondary);
-    border-bottom: 2px solid transparent;
-}
-
-.results-tabs .tab-btn.active {
-    color: var(--text-primary);
-    border-bottom-color: var(--blue);
+    flex-direction: column;
+    overflow: hidden; /* Garante que o conteúdo do chat não vaze */
 }
 
 .results-content {
     padding: 15px;
     overflow-y: auto;
     flex-grow: 1;
-}
-
-.tab-content {
-    display: none; /* Escondido por padrão */
-}
-
-.tab-content.active {
-    display: block; /* Ativado via JS */
-}
-
-.results-footer {
-    padding: 10px;
-    border-top: 1px solid var(--border-color);
-    text-align: right;
 }
 
 /* --- Footer --- */
@@ -372,4 +340,3 @@ button {
     background-color: rgba(0, 122, 204, 0.1);
 }
 .message.info .message-header .fa-info-circle { color: var(--blue); }
-}

@@ -58,6 +58,7 @@
                     <button class="tab-btn active" data-mode="code">Editor</button>
                     <button class="tab-btn" data-mode="upload">Upload</button>
                     <button class="tab-btn" data-mode="url">URL</button>
+                    <button class="tab-btn" data-mode="settings"><i class="fas fa-cog"></i> Configurações</button>
                 </div>
                 <div class="editor-actions">
                     <button id="runButton" class="btn-primary"><i class="fas fa-play"></i> Validar Código</button>
@@ -69,34 +70,68 @@
                 <textarea id="codeInput" placeholder="Cole seu código aqui..."></textarea>
             </div>
             <div id="input-mode-upload" class="input-mode-panel">
-                <label for="fileInput">Selecione um arquivo para carregar:</label>
-                <input type="file" id="fileInput" class="file-input">
+                <div id="dropZone" class="drop-zone">
+                    <i class="fas fa-file-upload"></i>
+                    <p>Arraste e solte um arquivo aqui</p>
+                    <span>ou</span>
+                    <label for="fileInput" class="btn-secondary">Selecione um arquivo</label>
+                    <input type="file" id="fileInput" class="file-input" hidden>
+                </div>
             </div>
             <div id="input-mode-url" class="input-mode-panel">
-                <label for="urlInput">Insira a URL para análise:</label>
-                <input type="text" id="urlInput" placeholder="https://exemplo.com">
+                <div class="url-input-container">
+                    <p class="panel-description">Insira a URL de um site para carregar seu código-fonte.</p>
+                    <div class="url-input-group">
+                        <input type="text" id="urlInput" placeholder="https://example.com">
+                        <button id="fetchUrlButton" class="btn-secondary">Buscar</button>
+                    </div>
+                    <p class="disclaimer">Nota: A busca de URL é simulada no front-end. Apenas 'https://example.com' retornará um conteúdo de exemplo devido a restrições de CORS.</p>
+                </div>
+            </div>
+            <div id="input-mode-settings" class="input-mode-panel">
+                <div class="settings-container">
+                    <h2>Opções de Validação</h2>
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <label for="checkIndentation">Verificação de Indentação</label>
+                            <p>Analisa a consistência da indentação no código.</p>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="checkIndentation" checked><span class="slider round"></span></label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <label for="checkAccessibility">Verificação de Acessibilidade (HTML)</label>
+                            <p>Verifica problemas comuns de acessibilidade (a11y).</p>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="checkAccessibility" checked><span class="slider round"></span></label>
+                    </div>
+                    <h2 class="settings-subtitle">Cenários Comuns (Playbooks)</h2>
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <label for="playbookSelect">Carregar exemplo de código</label>
+                            <p>Use para testar validações específicas.</p>
+                        </div>
+                        <select id="playbookSelect" class="select-box">
+                            <option value="">Selecione um cenário...</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </main>
 
         <section class="results-panel">
-            <div class="results-tabs">
-                <button class="tab-btn active" data-tab="errors"><i class="fas fa-times-circle"></i> Erros</button>
-                <button class="tab-btn" data-tab="warnings"><i class="fas fa-exclamation-triangle"></i> Alertas</button>
-                <button class="tab-btn" data-tab="suggestions"><i class="fas fa-lightbulb"></i> Sugestões</button>
+            <div class="chat-header">
+                <h2><i class="fas fa-robot"></i> Assistente de Análise</h2>
             </div>
-            <div class="results-content">
-                <div id="errors-content" class="tab-content active">
-                    <!-- Mensagens de erro aparecerão aqui -->
-                </div>
-                <div id="warnings-content" class="tab-content">
-                    <!-- Mensagens de alerta aparecerão aqui -->
-                </div>
-                <div id="suggestions-content" class="tab-content">
-                    <!-- Dicas e sugestões aparecerão aqui -->
-                </div>
+            <div id="chatBox" class="chat-box">
+                <!-- Mensagens do assistente aparecerão aqui -->
             </div>
-             <div class="results-footer">
-                <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar</button>
+            <div class="results-footer">
+                <div class="chat-input-group">
+                    <input type="text" id="chatInput" placeholder="Pergunte algo ao assistente...">
+                    <button id="chatSendButton" class="btn-icon" aria-label="Enviar Mensagem"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar Chat</button>
             </div>
         </section>
 
@@ -109,6 +144,11 @@
         </footer>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js" integrity="sha512-QEWHGkUfI/yB1VlG9XyI2m/3Cj9QAAjjugZ2j02ZpXb8LqjG8yIAY06j6I7p2jS19P6VjP0T1J6aE/6yI293Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-html.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-babel.js"></script>
+    <script src="https://unpkg.com/prettier@2.8.8/parser-postcss.js"></script>
     <script src="js/app.js" type="module"></script>
 </body>
 </html>

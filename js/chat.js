@@ -11,60 +11,52 @@ const senderInfo = {
     'user-message': { name: 'Você', icon: 'fas fa-user' },           // Informações para mensagens do usuário.
 };
 
-// Mapeamento para tipos de mensagem, definindo ícones e classes CSS.
-const messageTypeInfo = {
-    'success': { icon: 'fas fa-check-circle', className: 'success' },
-    'error': { icon: 'fas fa-times-circle', className: 'error' },
-    'warning': { icon: 'fas fa-exclamation-triangle', className: 'warning' },
-    'info': { icon: 'fas fa-info-circle', className: 'info' }
-};
-
 /**
  * Gerencia a adição de novas mensagens à interface do chat.
  */
 class ChatManager {
     /**
-     * Adiciona uma nova mensagem à caixa de chat.
+     * Adds a new message to the chat box.
      *
      * @param {string} htmlContent - O conteúdo HTML da mensagem a ser exibida.
-     * @param {string} senderClass - A classe CSS que define o remetente (ex: 'assistant-message', 'user-message').
-     * @param {string} [messageType=null] - O tipo da mensagem ('success', 'error', 'warning', 'info').
+     * @param {string} senderClass - A classe CSS que define o estilo e o tipo de remetente (ex: 'assistant-message', 'user-message', 'warning').
      * @param {string} [specificSenderName=null] - (Opcional) Um nome específico para o remetente, se diferente do padrão.
      * @element chatBox
      */
-    adicionarMensagem(htmlContent, senderClass, messageType = null, specificSenderName = null) {
+    adicionarMensagem(htmlContent, senderClass, specificSenderName = null) {
         // Obtém as informações do remetente com base na 'senderClass'.
         // Se a classe não estiver no 'senderInfo', usa as informações do assistente como fallback.
-        const info = senderInfo[senderClass] || senderInfo['assistant-message'];
-
+        const baseClass = senderClass.split(' ')[0];
+        const info = senderInfo[baseClass] || senderInfo['assistant-message'];
+        
         // Determina o nome real do remetente: usa 'specificSenderName' se fornecido, senão usa o nome padrão.
         const actualSenderName = specificSenderName || info.name;
-
-        // Determina o ícone e a classe com base no tipo de mensagem, ou usa o padrão do remetente.
-        const typeInfo = messageType ? messageTypeInfo[messageType] : null;
-        const headerIcon = typeInfo ? `<i class="${typeInfo.icon}"></i>` : (info.icon ? `<i class="${info.icon}"></i>` : '');
-        const typeClassName = typeInfo ? typeInfo.className : '';
+        // Obtém o ícone do remetente, se disponível.
+        const senderIcon = info.icon ? `<i class="${info.icon}"></i>` : '';
 
         // Cria um novo elemento DIV para a mensagem.
         const messageDiv = document.createElement('div');
         // Define as classes CSS para o DIV da mensagem, incluindo a classe específica do remetente.
-        // Ex: "message assistant-message success"
-        messageDiv.className = `message ${senderClass} ${typeClassName}`.trim();
-
+        messageDiv.className = `message ${senderClass}`;
+        
         // Preenche o conteúdo HTML do DIV da mensagem.
         messageDiv.innerHTML = `
             <div class="message-header">
-                <span>${headerIcon} ${actualSenderName}</span> <!-- Exibe o ícone e o nome do remetente. -->
+                <span>${senderIcon} ${actualSenderName}</span> <!-- Exibe o ícone e o nome do remetente. -->
                 <span class="timestamp">${new Date().toLocaleTimeString()}</span> <!-- Exibe a hora atual. -->
             </div>
-            ${htmlContent} <!-- Conteúdo principal da mensagem. -->
+            <div class="message-content">${htmlContent}</div> <!-- Conteúdo principal da mensagem. -->
         `;
         
         // Adiciona a nova mensagem ao final da caixa de chat.
         chatBox.appendChild(messageDiv);
-
+        
         // Rola a caixa de chat para o final para garantir que a mensagem mais recente seja visível.
         chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    clear() {
+        if (chatBox) chatBox.innerHTML = '';
     }
 }
 

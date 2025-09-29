@@ -1,43 +1,24 @@
 /**
- * ThemeManager.js - Módulo para alternar entre temas claro e escuro.
+ * Manages the light/dark theme of the application.
  */
-export class ThemeManager {
-    constructor(toggleButton) {
-        this.toggleButton = toggleButton;
-        this.themeKey = 'dev-validator-theme';
-    }
+const ThemeManager = {
+    init() {
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
 
-    /**
-     * Carrega o tema salvo ou define o padrão (escuro).
-     */
-    loadTheme() {
-        const savedTheme = localStorage.getItem(this.themeKey);
-        // Define o tema escuro como padrão se nada for salvo
-        this.setTheme(savedTheme || 'dark');
-    }
+        // Set initial theme based on user preference or default to light
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const currentTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeIcon.className = currentTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
 
-    /**
-     * Alterna entre o tema claro e escuro.
-     */
-    toggleTheme() {
-        const isLight = document.body.classList.contains('light-theme');
-        this.setTheme(isLight ? 'dark' : 'light');
+        themeToggle.addEventListener('click', () => {
+            let newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeIcon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
     }
+};
 
-    /**
-     * Aplica o tema especificado na aplicação.
-     * @param {string} themeName - O nome do tema ('light' or 'dark').
-     */
-    setTheme(themeName) {
-        document.body.classList.toggle('light-theme', themeName === 'light');
-        localStorage.setItem(this.themeKey, themeName);
-
-        if (this.toggleButton) {
-            const icon = this.toggleButton.querySelector('i');
-            if (icon) {
-                // Sol para tema escuro, Lua para tema claro
-                icon.className = themeName === 'light' ? 'fas fa-moon' : 'fas fa-sun';
-            }
-        }
-    }
-}
+export default ThemeManager;
