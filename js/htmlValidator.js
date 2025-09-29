@@ -1,11 +1,3 @@
-// js/validators/htmlValidator.js
-
-/**
- * Valida o código HTML com base nas configurações fornecidas.
- * @param {string} code - O código HTML a ser validado.
- * @param {object} settings - O objeto de configurações da aplicação.
- * @returns {Array} - Um array de objetos de problema.
- */
 export function validateHtml(code, settings) {
     const issues = [];
     const lines = code.split('\n');

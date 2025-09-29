@@ -83,7 +83,15 @@ body {
 .sidebar { grid-area: sidebar; background-color: var(--bg-color-panel); border-radius: 8px; border: 1px solid var(--border-color); padding: 10px; position: relative; transition: width 0.3s ease, padding 0.3s ease; width: 220px; }
 .editor-panel { display: flex; flex-direction: column; background-color: var(--bg-color-panel); border-radius: 8px; border: 1px solid var(--border-color); }
 .results-panel { display: flex; flex-direction: column; background-color: var(--bg-color-panel); border-radius: 8px; border: 1px solid var(--border-color); }
-.app-footer { grid-area: footer; text-align: center; padding: 10px; font-size: 0.8rem; color: var(--text-color-light); }
+.app-footer {
+    grid-area: footer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 0.8rem;
+    color: var(--text-color-light);
+}
 
 /* --- HEADER --- */
 .logo { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; }
