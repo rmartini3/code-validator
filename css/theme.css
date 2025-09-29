@@ -1,0 +1,71 @@
+/* theme.css - Define as variáveis de cor para os temas da aplicação */
+
+/* Tema Escuro (Padrão) */
+:root {
+    /* Paleta de Cores */
+    --blue: #007acc;
+    --blue-dark: #005a9e;
+    --green: #4ec9b0;
+    --yellow: #ffd700;
+    --red: #f44747;
+    --orange: #ce9178;
+    --purple: #c586c0;
+
+    /* UI Geral */
+    --background-primary: #1e1e1e;
+    --background-secondary: #252526;
+    --background-tertiary: #333333;
+    --background-hover: #3c3c3c;
+    --border-color: #444444;
+    --focus-border: var(--blue);
+
+    /* Texto */
+    --text-primary: #d4d4d4;
+    --text-secondary: #a0a0a0;
+    --text-disabled: #666666;
+    --text-on-primary: #ffffff;
+
+    /* Botões */
+    --btn-primary-bg: var(--blue);
+    --btn-primary-hover-bg: var(--blue-dark);
+    --btn-secondary-bg: #3a3d41;
+    --btn-secondary-hover-bg: #4a4d51;
+
+    /* Scrollbar */
+    --scrollbar-thumb-bg: #555;
+}
+
+/* Tema Claro */
+body.light-theme {
+    /* Paleta de Cores (pode ser a mesma ou ajustada) */
+    --blue: #007acc;
+    --blue-dark: #005a9e;
+    --green: #2d886e;
+    --yellow: #f5a623;
+    --red: #d0021b;
+    --orange: #b45a3b;
+    --purple: #a34db5;
+
+    /* UI Geral */
+    --background-primary: #f5f5f5;
+    --background-secondary: #ffffff;
+    --background-tertiary: #e0e0e0;
+    --background-hover: #f0f0f0;
+    --border-color: #dddddd;
+    --focus-border: var(--blue);
+
+    /* Texto */
+    --text-primary: #242424;
+    --text-secondary: #505050;
+    --text-disabled: #a0a0a0;
+    --text-on-primary: #ffffff;
+
+    /* Botões */
+    --btn-primary-bg: var(--blue);
+    --btn-primary-hover-bg: var(--blue-dark);
+    --btn-secondary-bg: #e0e0e0;
+    --btn-secondary-hover-bg: #d0d0d0;
+
+    /* Scrollbar */
+    --scrollbar-thumb-bg: #cccccc;
+}

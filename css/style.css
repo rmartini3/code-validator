@@ -1,0 +1,9 @@
+/* style.css - Ponto de entrada principal dos estilos */
+
+/* Importação de uma fonte monoespaçada para o editor */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code&display=swap');
+
+/* Importação dos arquivos de estilo em ordem */
+@import url('theme.css');
+@import url('layout.css');
+@import url('components.css');

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Uma ferramenta de desenvolvedor para validar e analisar código com uma interface moderna e responsiva.">
+    <title>Dev Validator - Análise de Código</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div id="loader-overlay" class="loader-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <h1>Validador de Códigos</h1>
+            </div>
+            <div class="header-actions">
+                <button id="themeToggle" class="btn-icon" aria-label="Alternar Tema">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <ul class="language-list">
+                <li>
+                    <a href="#" class="lang-icon active" data-lang="html" aria-label="HTML">
+                        <i class="fa-brands fa-html5"></i>
+                        <span>HTML</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="lang-icon" data-lang="css" aria-label="CSS">
+                        <i class="fa-brands fa-css3-alt"></i>
+                        <span>CSS</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="lang-icon" data-lang="javascript" aria-label="JavaScript">
+                        <i class="fa-brands fa-js"></i>
+                        <span>JavaScript</span>
+                    </a>
+                </li>
+            </ul>
+            <button id="sidebarToggle" class="btn-icon sidebar-toggle" aria-label="Recolher Barra Lateral">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </aside>
+
+        <main class="editor-panel">
+            <div class="editor-header">
+                <div class="input-mode-tabs">
+                    <button class="tab-btn active" data-mode="code">Editor</button>
+                    <button class="tab-btn" data-mode="upload">Upload</button>
+                    <button class="tab-btn" data-mode="url">URL</button>
+                </div>
+                <div class="editor-actions">
+                    <button id="runButton" class="btn-primary"><i class="fas fa-play"></i> Validar Código</button>
+                    <button id="formatButton" class="btn-secondary"><i class="fas fa-magic"></i> Formatar</button>
+                    <button id="examplesButton" class="btn-secondary"><i class="fas fa-file-code"></i> Exemplos</button>
+                </div>
+            </div>
+            <div id="input-mode-code" class="input-mode-panel active">
+                <textarea id="codeInput" placeholder="Cole seu código aqui..."></textarea>
+            </div>
+            <div id="input-mode-upload" class="input-mode-panel">
+                <label for="fileInput">Selecione um arquivo para carregar:</label>
+                <input type="file" id="fileInput" class="file-input">
+            </div>
+            <div id="input-mode-url" class="input-mode-panel">
+                <label for="urlInput">Insira a URL para análise:</label>
+                <input type="text" id="urlInput" placeholder="https://exemplo.com">
+            </div>
+        </main>
+
+        <section class="results-panel">
+            <div class="results-tabs">
+                <button class="tab-btn active" data-tab="errors"><i class="fas fa-times-circle"></i> Erros</button>
+                <button class="tab-btn" data-tab="warnings"><i class="fas fa-exclamation-triangle"></i> Alertas</button>
+                <button class="tab-btn" data-tab="suggestions"><i class="fas fa-lightbulb"></i> Sugestões</button>
+            </div>
+            <div class="results-content">
+                <div id="errors-content" class="tab-content active">
+                    <!-- Mensagens de erro aparecerão aqui -->
+                </div>
+                <div id="warnings-content" class="tab-content">
+                    <!-- Mensagens de alerta aparecerão aqui -->
+                </div>
+                <div id="suggestions-content" class="tab-content">
+                    <!-- Dicas e sugestões aparecerão aqui -->
+                </div>
+            </div>
+             <div class="results-footer">
+                <button id="clearButton" class="btn-secondary"><i class="fas fa-eraser"></i> Limpar</button>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>&copy; 2025 Dev Validator. Feito com <i class="fas fa-heart"></i> para desenvolvedores.</p>
+            <div class="footer-links">
+                <a href="#">Documentação</a>
+                <a href="#">Contato</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/app.js" type="module"></script>
+</body>
+</html>
