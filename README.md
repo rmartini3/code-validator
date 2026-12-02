@@ -4,6 +4,8 @@ Repositório: [github.com/rmartini3/code-validator](https://github.com/rmartini3
 
 Ferramenta front-end para analisar HTML, CSS e JavaScript no navegador. O código de entrada não é executado nem enviado para um servidor.
 
+![Prévia do Validador de Códigos com um exemplo de análise HTML](./images/project-preview.png)
+
 ## Funcionalidades
 
 - **Análise local:** JSHint para JavaScript, verificações básicas de acessibilidade em HTML e consistência de indentação e delimitadores em CSS.
