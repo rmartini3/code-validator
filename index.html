@@ -79,7 +79,7 @@
                         <button id="tab-settings" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="input-mode-settings" tabindex="-1" data-mode="settings">Configurações</button>
                     </div>
                     <div class="editor-actions">
-                        <button id="runButton" class="btn-primary" type="button">
+                        <button id="runButton" class="btn-primary" type="button" title="Sem seleção, valida o código inteiro; selecione um trecho para validar apenas a seleção">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                             Validar Código
                         </button>
@@ -123,7 +123,7 @@
                             <input type="url" id="urlInput" placeholder="https://seu-dominio.com/pagina.html" inputmode="url" autocomplete="url">
                             <button id="fetchUrlButton" class="btn-secondary" type="button">Carregar fonte</button>
                         </div>
-                        <p class="disclaimer">Por segurança, URLs externas e redirecionamentos são bloqueados. Para outro domínio, cole o código-fonte ou carregue um arquivo. A página nunca é aberta nem executada.</p>
+                        <p class="disclaimer">Por segurança, URLs externas e redirecionamentos são bloqueados. Para outro domínio, cole o código-fonte ou carregue um arquivo. Ao abrir este arquivo diretamente, use o editor ou o upload; a função URL requer a versão publicada em HTTPS ou uma instância servida em localhost.</p>
                     </div>
                 </div>
                 <div id="input-mode-settings" class="input-mode-panel" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true">
@@ -233,7 +233,7 @@
                 <ol id="helpIntro">
                     <li>Cole o código no editor, selecione um arquivo ou use a URL permitida.</li>
                     <li>Confira a linguagem detectada; selecione HTML, CSS ou JavaScript manualmente se o trecho for ambíguo.</li>
-                    <li>Escolha <strong>Validar Código</strong> para ver os apontamentos. <strong>Formatar</strong> apenas reorganiza o texto.</li>
+                    <li>Sem selecionar texto, <strong>Validar Código</strong> analisa tudo; com um trecho selecionado, analisa somente a seleção. Os apontamentos mostram linguagem, bloco e linha. <strong>Formatar</strong> apenas reorganiza o texto.</li>
                 </ol>
             </section>
             <h3 class="faq-heading">Perguntas frequentes</h3>
@@ -251,7 +251,11 @@
             </details>
             <details>
                 <summary>O que a validação verifica e quais são os limites?</summary>
-                <p>JavaScript recebe análise estática com JSHint; HTML recebe verificações básicas de acessibilidade; CSS recebe uma verificação de indentação. A detecção de linguagem é heurística. Os resultados podem conter falsos positivos ou deixar problemas passar; não substituem revisão, testes, auditoria de acessibilidade nem validadores de conformidade.</p>
+                <p>JavaScript recebe análise estática com JSHint; HTML recebe verificações básicas de acessibilidade; CSS recebe verificações de indentação e delimitadores. Em documentos HTML, blocos incorporados de CSS e JavaScript também são analisados separadamente. A detecção de linguagem é heurística. Os resultados podem conter falsos positivos ou deixar problemas passar; não substituem revisão, testes, auditoria de acessibilidade nem validadores de conformidade.</p>
+            </details>
+            <details>
+                <summary>Posso validar só uma linha ou um bloco?</summary>
+                <p>Sim. Selecione o trecho no editor antes de escolher <strong>Validar Código</strong>. Sem seleção, o validador analisa o conteúdo inteiro e apresenta cada apontamento com sua linguagem, bloco e linha de origem.</p>
             </details>
             <details>
                 <summary>O que significam os resultados?</summary>
@@ -281,6 +285,10 @@
     <script src="vendor/prettier/plugins/babel.js"></script>
     <script src="vendor/prettier/plugins/estree.js"></script>
     <script src="vendor/prettier/plugins/postcss.js"></script>
-    <script src="js/main.js" type="module"></script>
+    <script src="js/languageDetector.js"></script>
+    <script src="js/LanguageTips.js"></script>
+    <script src="js/htmlValidator.js"></script>
+    <script src="js/cssValidator.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

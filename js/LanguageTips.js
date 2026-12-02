@@ -1,4 +1,5 @@
-export class LanguageTips {
+;(function (global) {
+class LanguageTips {
     constructor() {
         this.examples = [
             {
@@ -270,3 +271,7 @@ formulario.addEventListener('submit', (evento) => {
         return this.examples;
     }
 }
+
+global.CodeValidator = global.CodeValidator || {};
+global.CodeValidator.LanguageTips = LanguageTips;
+})(globalThis);

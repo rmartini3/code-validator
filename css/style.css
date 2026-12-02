@@ -125,6 +125,7 @@ body[data-theme="light"] .moon-icon { display: none; }
 .lang-icon { display: flex; align-items: center; gap: 15px; width: 100%; padding: 12px; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; text-decoration: none; color: var(--text-color-light); border-radius: 6px; margin-bottom: 5px; }
 .lang-icon:hover { background-color: var(--bg-color-hover); }
 .lang-icon.active { background-color: var(--primary-color); color: white; }
+.lang-icon.detected:not(.active) { background-color: var(--color-info-bg); color: var(--color-info); outline: 1px solid var(--color-info); outline-offset: -1px; }
 [data-theme="dark"] .lang-icon.active { color: var(--bg-color-panel); }
 
 /* Cores específicas para ícones de linguagem ativos */
@@ -164,11 +165,14 @@ body[data-theme="light"] .moon-icon { display: none; }
 }
 
 /* --- EDITOR PANEL --- */
-.editor-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid var(--border-color); }
-.editor-actions { display: flex; gap: 10px; }
+.editor-header { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); }
+.input-mode-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; }
+.editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.editor-actions > button { flex: 0 0 auto; }
 .editor-panel, .results-panel { min-width: 0; min-height: 0; }
 .input-mode-panel { padding: 10px; flex-grow: 1; min-height: 0; display: none; justify-content: center; align-items: center; }
 .input-mode-panel.active { display: flex; flex-direction: column; }
+#input-mode-settings.active { justify-content: flex-start; overflow-y: auto; }
 #codeInput {
     width: 100%;
     height: 100%;
@@ -179,7 +183,7 @@ body[data-theme="light"] .moon-icon { display: none; }
     font-size: 1rem;
     resize: none;
     padding: 10px;
-    min-height: 320px;
+    min-height: 0;
 }
 .privacy-note { padding: 8px 15px; border-bottom: 1px solid var(--border-color); color: var(--text-color-light); font-size: 0.82rem; }
 
@@ -317,9 +321,9 @@ input:checked + .slider:before { transform: translate(28px, -50%); }
 .btn-primary, .btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     border: 1px solid transparent;
-    padding: 8px 15px;
+    padding: 6px 10px;
     border-radius: 6px;
     cursor: pointer;
     font-family: var(--font-primary);
@@ -327,14 +331,16 @@ input:checked + .slider:before { transform: translate(28px, -50%); }
     transition: all 0.2s ease;
     min-height: 44px;
     touch-action: manipulation;
+    white-space: nowrap;
 }
 
+.btn-primary svg, .btn-secondary svg { flex: 0 0 auto; }
 .btn-primary { background-color: var(--primary-color); color: var(--primary-color-text); }
 .btn-primary:hover { background-color: var(--primary-color-hover); }
 .btn-secondary { background-color: var(--secondary-bg); color: var(--text-color); border-color: var(--border-color); }
 .btn-secondary:hover { background-color: var(--bg-color-hover); }
 
-.input-mode-tabs .tab-btn { background: none; border: none; padding: 8px 12px; cursor: pointer; color: var(--text-color-light); border-bottom: 2px solid transparent; font-weight: 500; min-height: 44px; }
+.input-mode-tabs .tab-btn { background: none; border: none; padding: 8px 12px; cursor: pointer; color: var(--text-color-light); border-bottom: 2px solid transparent; font-weight: 500; min-height: 44px; white-space: nowrap; }
 .input-mode-tabs .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
 
 /* --- RESULTS PANEL --- */
@@ -548,7 +554,7 @@ input:checked + .slider:before { transform: translate(28px, -50%); }
     .lang-icon { justify-content: center; gap: 5px; padding: 8px 4px; margin: 0; font-size: 0.85rem; white-space: nowrap; }
     .lang-mark { display: none; }
     .editor-header { align-items: stretch; flex-direction: column; gap: 10px; padding: 8px; }
-    .input-mode-tabs { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+    .input-mode-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
     .input-mode-tabs .tab-btn { flex: 0 0 auto; padding: 8px 10px; }
     .editor-actions { flex-wrap: wrap; gap: 6px; }
     .editor-actions button { flex: 1 1 calc(50% - 6px); justify-content: center; }

@@ -6,8 +6,9 @@ Ferramenta front-end para analisar HTML, CSS e JavaScript no navegador. O códig
 
 ## Funcionalidades
 
-- **Análise local:** JSHint para JavaScript, verificações básicas de acessibilidade em HTML e consistência de indentação em CSS.
+- **Análise local:** JSHint para JavaScript, verificações básicas de acessibilidade em HTML e consistência de indentação e delimitadores em CSS.
 - **Detecção de linguagem:** reconhece HTML, CSS e JavaScript por sinais sintáticos; a seleção manual continua disponível para trechos ambíguos e é reavaliada quando o conteúdo muda de linguagem.
+- **Validação por escopo:** valida o código inteiro ou somente o trecho selecionado, separa JavaScript/CSS em documentos HTML e associa os apontamentos à linguagem, bloco e linha originais.
 - **JavaScript moderno:** JSHint analisa sintaxe até ECMAScript 2020 (ES11).
 - **Formatação:** Prettier para HTML, CSS e JavaScript. Formatar altera o texto do editor, mas não substitui a validação.
 - **Entrada de código:** editor, upload e arrastar e soltar arquivos de texto de até 1 MB.
@@ -38,9 +39,15 @@ Ferramenta front-end para analisar HTML, CSS e JavaScript no navegador. O códig
 
 ## Como executar
 
-Sirva a pasta do projeto com um servidor HTTP local para que os módulos JavaScript sejam carregados corretamente. Por exemplo, use a extensão Live Server do VS Code e abra a página servida. O projeto não requer back-end nem acesso à internet para análise, formatação ou upload local.
+Para usar localmente, abra `index.html` diretamente no navegador. O editor, a validação, a formatação, os exemplos e o upload funcionam sem servidor, instalação ou acesso à internet. A função URL requer acesso por uma origem HTTP(S) — HTTPS em produção ou localhost durante o desenvolvimento; ao abrir o arquivo diretamente, use o editor ou o upload.
 
 Para publicar, sirva os arquivos como um site estático sob HTTPS. O modo URL só funciona para páginas HTML acessíveis na mesma origem da ferramenta; não é um proxy para sites externos.
+
+## Testes e integração contínua
+
+Execute `npm test` para verificar a detecção de HTML, CSS, JavaScript e trechos com linguagens combinadas. Os testes usam o executor nativo do Node.js e não instalam dependências externas. O GitHub Actions executa essa suíte em pushes e pull requests para `main`.
+
+A publicação continua sendo estática. Não há workflow de deploy neste repositório porque nenhum provedor ou ambiente de produção está configurado aqui; conecte o repositório ao provedor de hospedagem escolhido para habilitar o deploy contínuo.
 
 ## Termos e referências
 

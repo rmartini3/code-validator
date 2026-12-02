@@ -1,9 +1,4 @@
-// js/main.js
-
-import { detectLanguage } from './languageDetector.js';
-import { LanguageTips } from './LanguageTips.js';
-import { validateHtml } from './htmlValidator.js';
-import { validateCss } from './cssValidator.js';
+const { detectLanguage, LanguageTips, validateHtml, validateCss } = globalThis.CodeValidator;
 
 const MAX_CODE_LENGTH = 1024 * 1024;
 
@@ -179,16 +174,17 @@ class App {
         ) {
             this.state.manualPrimaryLanguage = null;
         }
+        const detectedLanguages = detection.primary ? [detection.primary, ...detection.secondary] : [];
         const primary = this.state.manualPrimaryLanguage || detection.primary;
-        const secondary = detection.secondary.filter(language => language !== primary);
+        const secondary = detectedLanguages.filter(language => language !== primary);
         const unsupported = this.state.manualPrimaryLanguage ? null : detection.unsupported;
 
         this.state.currentPrimaryLanguage = primary;
         this.state.currentSecondaryLanguages = secondary;
         this.state.currentUnsupportedLanguage = unsupported;
 
-        this._updateLanguageUI(primary);
-        this._renderDetectionMessage(primary, secondary, unsupported);
+        this._updateLanguageUI(primary, detectedLanguages);
+        this._renderDetectionMessage(primary, secondary, unsupported, Boolean(this.state.manualPrimaryLanguage));
     }
 
     selectLanguage(language) {
@@ -198,22 +194,36 @@ class App {
 
     /**
      * Atualiza o ícone de linguagem ativo na barra lateral.
-     * @param {string|null} detectedLang - A linguagem primária detectada ('html', 'css', 'javascript') ou null.
+     * @param {string|null} selectedLanguage - A linguagem principal selecionada ou null.
+     * @param {string[]} detectedLanguages - Todas as linguagens encontradas automaticamente.
      */
-    _updateLanguageUI(detectedLang) {
+    _updateLanguageUI(selectedLanguage, detectedLanguages = []) {
+        const languageNames = { html: 'HTML', css: 'CSS', javascript: 'JavaScript' };
         this.nodes.langIcons.forEach(icon => {
-            icon.classList.toggle('active', icon.dataset.lang === detectedLang);
-            icon.setAttribute('aria-pressed', String(icon.dataset.lang === detectedLang));
+            const language = icon.dataset.lang;
+            const isSelected = language === selectedLanguage;
+            const isDetected = detectedLanguages.includes(language);
+            icon.classList.toggle('active', isSelected);
+            icon.classList.toggle('detected', isDetected);
+            icon.setAttribute('aria-pressed', String(isSelected));
+            icon.setAttribute(
+                'aria-label',
+                `Selecionar ${languageNames[language]}${isDetected ? '; linguagem detectada automaticamente' : ''}`
+            );
+            icon.title = isDetected
+                ? `${languageNames[language]} detectada automaticamente no código`
+                : `Selecionar ${languageNames[language]}`;
         });
     }
 
     /**
      * Renderiza mensagens no painel de resultados com base na detecção de linguagem.
      * @param {string|null} primary - Linguagem primária.
-     * @param {string[]} secondary - Linguagens secundárias.
+     * @param {string[]} secondary - Outras linguagens detectadas automaticamente.
      * @param {string|null} unsupported - Linguagem não suportada.
+     * @param {boolean} manuallySelected - Indica se a linguagem principal foi escolhida manualmente.
      */
-    _renderDetectionMessage(primary, secondary, unsupported) {
+    _renderDetectionMessage(primary, secondary, unsupported, manuallySelected = false) {
         this.clearResults(); // Limpa mensagens anteriores
 
         if (unsupported) {
@@ -222,9 +232,13 @@ class App {
                 'warning'
             );
         } else if (primary) {
-            let message = `Linguagem principal detectada: ${primary.toUpperCase()}.`;
+            let message = manuallySelected
+                ? `Linguagem selecionada manualmente: ${primary.toUpperCase()}.`
+                : `Linguagem principal detectada: ${primary.toUpperCase()}.`;
             if (secondary.length > 0) {
-                message += ` Linguagens secundárias: ${secondary.map(s => s.toUpperCase()).join(', ')}.`;
+                message += manuallySelected
+                    ? ` Outras linguagens detectadas automaticamente: ${secondary.map(s => s.toUpperCase()).join(', ')}.`
+                    : ` Linguagens secundárias: ${secondary.map(s => s.toUpperCase()).join(', ')}.`;
             }
             this._renderMessage(message, 'suggestion');
         } else {
@@ -251,49 +265,117 @@ class App {
      * Executa a validação do código com base na linguagem detectada.
      */
     validateCode() {
-        const code = this.nodes.codeInput.value;
-        const lang = this.state.currentPrimaryLanguage;
+        const input = this.nodes.codeInput;
+        const fullCode = input.value;
+        const selectionStart = input.selectionStart;
+        const selectionEnd = input.selectionEnd;
+        const hasSelection = selectionEnd > selectionStart;
+        const code = hasSelection ? fullCode.slice(selectionStart, selectionEnd) : fullCode;
 
-        if (!lang) {
-            this._renderMessage('Não foi possível detectar a linguagem para validação.', 'error');
+        if (!code.trim()) {
+            this._renderMessage('Cole o código ou selecione um trecho para validar.', 'warning');
             return;
         }
 
-        if (lang === 'javascript') {
-            if (typeof JSHINT !== 'function') {
-                this._renderMessage('O validador JavaScript não foi carregado. Verifique os arquivos da pasta vendor.', 'error');
-                return;
-            }
-            JSHINT(code, { esversion: 11 });
-            const results = JSHINT.data()?.errors?.filter(Boolean);
-            this._renderValidationResults(results, lang);
-        } else if (lang === 'html') {
-            this._renderValidationResults(validateHtml(code, this.state.settings), lang);
-        } else if (lang === 'css') {
-            this._renderValidationResults(validateCss(code, this.state.settings), lang);
+        const detection = detectLanguage(code);
+        const blocks = globalThis.CodeValidator.getValidationBlocks(code, detection);
+        if (!hasSelection && this.state.manualPrimaryLanguage && blocks.length === 1 && blocks[0].kind === 'source') {
+            blocks[0].language = this.state.manualPrimaryLanguage;
+            blocks[0].label = `Código ${this.state.manualPrimaryLanguage.toUpperCase()} selecionado manualmente`;
         }
+        if (!blocks.length && this.state.manualPrimaryLanguage) {
+            blocks.push({
+                language: this.state.manualPrimaryLanguage,
+                kind: 'manual',
+                label: 'Trecho selecionado manualmente',
+                code,
+                startLine: 1,
+                startColumn: 1,
+            });
+        }
+        if (!blocks.length) {
+            const unsupported = detection.unsupported && detection.unsupported !== 'desconhecida';
+            this._renderMessage(
+                unsupported
+                    ? `Linguagem não suportada: ${detection.unsupported}. O validador analisa HTML, CSS e JavaScript.`
+                    : 'Não foi possível detectar uma linguagem suportada no código ou trecho selecionado.',
+                'warning'
+            );
+            return;
+        }
+
+        const prefix = fullCode.slice(0, hasSelection ? selectionStart : 0);
+        const baseLine = prefix.split('\n').length;
+        const baseColumn = (hasSelection ? selectionStart : 0) - prefix.lastIndexOf('\n');
+        const results = [];
+
+        for (const block of blocks) {
+            let blockResults = [];
+            let wrapperLines = 0;
+
+            if (block.language === 'javascript') {
+                if (typeof JSHINT !== 'function') {
+                    this._renderMessage('O validador JavaScript não foi carregado. Verifique os arquivos da pasta vendor.', 'error');
+                    return;
+                }
+                const isInlineHandler = block.kind === 'inline-javascript';
+                const javascript = isInlineHandler
+                    ? `function inlineHandler(event) {\n${block.code}\n}`
+                    : block.code;
+                wrapperLines = isInlineHandler ? 1 : 0;
+                JSHINT(javascript, { esversion: 11 });
+                blockResults = JSHINT.data()?.errors?.filter(Boolean) || [];
+            } else if (block.language === 'html') {
+                blockResults = validateHtml(block.code, this.state.settings);
+            } else if (block.language === 'css') {
+                blockResults = validateCss(block.code, this.state.settings);
+            }
+
+            blockResults.forEach(result => {
+                const sourceLine = Math.max(1, (result.line || 1) - wrapperLines);
+                const columnOffset = sourceLine === 1
+                    ? block.startColumn - 1 + (block.startLine === 1 ? baseColumn - 1 : 0)
+                    : 0;
+                results.push({
+                    ...result,
+                    language: block.language,
+                    blockLabel: hasSelection ? `Trecho selecionado · ${block.label}` : block.label,
+                    line: baseLine + block.startLine + sourceLine - 2,
+                    character: (result.character || 1) + columnOffset,
+                });
+            });
+        }
+
+        if (results.length) {
+            this._renderValidationResults(results);
+            return;
+        }
+
+        const languageNames = { html: 'HTML', css: 'CSS', javascript: 'JavaScript' };
+        const languages = [...new Set(blocks.map(block => languageNames[block.language]))].join(', ');
+        const endLine = baseLine + code.split('\n').length - 1;
+        const scope = hasSelection
+            ? `trecho selecionado (linhas ${baseLine}–${endLine})`
+            : 'código completo';
+        this._renderMessage(
+            `Nenhum problema encontrado nas verificações disponíveis para ${languages}. Escopo: ${scope}.`,
+            'success'
+        );
     }
 
     /**
      * Renderiza resultados locais de validação sem interpretar mensagens como HTML.
-     * @param {Array|undefined} results - Um array de objetos de erro/aviso do JSHINT.
-     * @param {string} lang - A linguagem validada.
+     * @param {Array} results - Problemas das linguagens e blocos validados.
      */
-    _renderValidationResults(results, lang) {
+    _renderValidationResults(results) {
         this.clearResults();
-
-        if (!results || results.length === 0) {
-            this._renderMessage(`Nenhum problema encontrado nas verificações disponíveis para ${lang.toUpperCase()}.`, 'success');
-            return;
-        }
-
         results.forEach(item => {
             const type = item.type || (item.code && item.code.startsWith('W') ? 'warning' : 'error');
             const result = document.createElement('div');
             const paragraph = document.createElement('p');
             const location = document.createElement('strong');
             result.className = `result-item ${type}`;
-            location.textContent = `[Linha ${item.line || 1}, Col ${item.character || 1}] `;
+            location.textContent = `[${item.language.toUpperCase()} · ${item.blockLabel} · Linha ${item.line || 1}, Col ${item.character || 1}] `;
             paragraph.append(location, document.createTextNode(item.reason || 'Problema identificado.'));
             result.append(paragraph);
             this.nodes.resultsBox.append(result);
@@ -653,6 +735,14 @@ class App {
     }
 
     async fetchUrlContent() {
+        if (window.location.protocol === 'file:') {
+            this._renderMessage(
+                'O carregamento por URL não funciona ao abrir o arquivo diretamente. Use o editor ou carregue um arquivo local; para usar URL, acesse a versão publicada em HTTPS ou uma instância servida em localhost.',
+                'warning'
+            );
+            return;
+        }
+
         const value = this.nodes.urlInput.value.trim();
         if (!value) {
             this._renderMessage('Informe o endereço de uma página HTML deste domínio.', 'warning');
