@@ -1,59 +1,51 @@
-# Validador de Códigos Avançado
+# Validador de Códigos v1.0.0
 
-Um validador de código front-end moderno e interativo, projetado para ajudar desenvolvedores e estudantes a escreverem código HTML, CSS e JavaScript de alta qualidade. A ferramenta oferece uma interface amigável com detecção automática de linguagem, validação sob demanda e recursos educacionais.
+Repositório: [github.com/rmartini3/code-validator](https://github.com/rmartini3/code-validator).
 
-## ✨ Funcionalidades (Versão 1.0 - Front-end)
+Ferramenta front-end para analisar HTML, CSS e JavaScript no navegador. O código de entrada não é executado nem enviado para um servidor.
 
-- **Arquitetura Moderna:** Construído com uma arquitetura JavaScript orientada a objetos (classe `App`), garantindo um código limpo, modular e de fácil manutenção.
-- **Detecção Automática de Linguagem:** Cole seu código e a ferramenta identifica automaticamente se é HTML, CSS ou JavaScript.
-- **Validação Sob Demanda:**
-    - **JavaScript:** Análise detalhada de sintaxe e erros com **JSHint**.
-    - **HTML:** Verificações de acessibilidade (ex: `alt` em imagens, presença de `<title>`).
-    - **CSS:** Verificação de consistência de indentação.
-- **Embelezar Código:** Formatação automática de código HTML, CSS e JS com um clique, utilizando **Prettier**.
-- **Múltiplos Modos de Entrada:** Insira o código via editor de texto, upload de arquivo (com drag-and-drop) ou simulação de busca por URL.
-- **Interface Personalizável:**
-    - **Tema Claro e Escuro:** Alterne entre os temas para maior conforto visual, com persistência no `localStorage`.
-    - **Painéis Configuráveis:** Alterne entre os modos de entrada e acesse as configurações.
-    - **Barra Lateral Retrátil:** Maximize o espaço para o código.
-- **Exemplos de Código:** Acesse um popup com exemplos práticos para cada linguagem, ideal para aprendizado e testes.
+## Funcionalidades
 
-### 🚀 Funcionalidades Planejadas (com Back-end)
+- **Análise local:** JSHint para JavaScript, verificações básicas de acessibilidade em HTML e consistência de indentação em CSS.
+- **Detecção de linguagem:** reconhece HTML, CSS e JavaScript por sinais sintáticos; a seleção manual continua disponível para trechos ambíguos e é reavaliada quando o conteúdo muda de linguagem.
+- **JavaScript moderno:** JSHint analisa sintaxe até ECMAScript 2020 (ES11).
+- **Formatação:** Prettier para HTML, CSS e JavaScript. Formatar altera o texto do editor, mas não substitui a validação.
+- **Entrada de código:** editor, upload e arrastar e soltar arquivos de texto de até 1 MB.
+- **Análise por URL:** carrega como texto somente a raiz ou um caminho `.htm`/`.html` da mesma origem, sem query, fragmento ou redirecionamento. Exige HTTPS fora de `localhost`. Nenhum script, link ou recurso da página carregada é aberto ou executado.
+- **Exemplos e playbooks:** 15 exemplos básicos de HTML, CSS e JavaScript.
+- **Interface:** temas claro/escuro, título centralizado, layout adaptável, navegação por teclado, foco visível e ajuda organizada em passos e perguntas frequentes.
+- **Termos e responsabilidade:** página `termos.html` explica o processamento local, as limitações dos validadores, o uso da URL e as responsabilidades de quem utiliza.
+- **Rodapé:** logos oficiais W3C e WAI, ligados aos respectivos sites e exibidos como referências, sem sugerir afiliação ou endosso.
 
-- Validação de código usando as APIs oficiais do **W3C**.
-- Análise de acessibilidade com a biblioteca **axe-core**.
-- Verificação de boas práticas de **Programação Orientada a Objetos (POO)** em JavaScript.
-- Geração de **Pseudocódigo** a partir de código JavaScript usando IA.
+## Segurança e limitações
 
-## 🛠️ Tecnologias Utilizadas
+- A análise acontece no navegador. O conteúdo digitado, colado ou carregado localmente não é enviado pela ferramenta a um serviço remoto.
+- A leitura por URL faz uma requisição somente à origem atual. O servidor de hospedagem pode registrar dados técnicos normais da requisição; URLs externas são bloqueadas.
+- O limite de entrada e de arquivos é 1 MB. Na leitura por URL, o tamanho é limitado durante a transferência e há timeout de 8 segundos.
+- A validação HTML examina o texto sem criar um documento no navegador; scripts, imagens e outros recursos da entrada não são carregados.
+- JSHint 2.13.6, Prettier 3.10.1, plugins do Prettier, fontes do sistema e ícones SVG locais são distribuídos no projeto; não é necessário buscar essas dependências em CDNs.
+- Os logos W3C/WAI em `logo/` são provenientes do site oficial da [WAI](https://www.w3.org/WAI/) e seguem a [política de uso de logos do W3C](https://www.w3.org/policies/logos/).
+- As verificações HTML e CSS são deliberadamente básicas e não substituem validadores oficiais, uma auditoria de acessibilidade ou uma revisão de segurança.
+- A interface segue práticas de acessibilidade, mas não possui certificação nem declaração de conformidade WCAG/W3C.
 
-- **HTML5** (com foco em semântica e ARIA)
-- **CSS3** (Flexbox, Grid, Variáveis, Tema Escuro)
-- **JavaScript (ES6+)** (Módulos, Async/Await, DOM)
-- **Bibliotecas (via CDN):** JSHint, Prettier, Font Awesome.
+## Tecnologias e dependências
 
-## 🚀 Como Executar Localmente
+- HTML5, CSS3 e JavaScript (ES modules).
+- Referências: W3C/WAI, WHATWG (HTML) e Ecma International (ECMAScript); não há afiliação ou endosso dessas organizações.
+- JSHint 2.13.6 em `vendor/jshint/`.
+- Prettier 3.10.1 e plugins HTML, Babel, ESTree e PostCSS em `vendor/prettier/`.
+- Licenças de terceiros em `vendor/licenses/`.
 
-Como este é um projeto puramente front-end (na V1), você pode executá-lo de duas formas:
+## Como executar
 
-1.  Clone o repositório:
-    ```bash
-    git clone https://github.com/seu-usuario/seu-repositorio.git
-    ```
-2.  Navegue até a pasta do projeto:
-    ```bash
-    cd validador-codigo
-    ```
-3.  **Opção A (Recomendado):** Use um servidor local (como o `Live Server` do VS Code) para servir os arquivos. Isso garante que os módulos JavaScript (`type="module"`) funcionem corretamente.
-4.  **Opção B:** Abra o arquivo `index.html` diretamente no seu navegador de preferência (Chrome, Firefox, etc.).
+Sirva a pasta do projeto com um servidor HTTP local para que os módulos JavaScript sejam carregados corretamente. Por exemplo, use a extensão Live Server do VS Code e abra a página servida. O projeto não requer back-end nem acesso à internet para análise, formatação ou upload local.
 
-##  Recursos
+Para publicar, sirva os arquivos como um site estático sob HTTPS. O modo URL só funciona para páginas HTML acessíveis na mesma origem da ferramenta; não é um proxy para sites externos.
 
-Este projeto utiliza e se baseia nos padrões e ferramentas fornecidos pelo **World Wide Web Consortium (W3C)** e pela **Web Accessibility Initiative (WAI)** para garantir a qualidade e a precisão das validações.
+## Termos e referências
 
-- W3C Validator
-- WAI Tutorials
+- Consulte [Termos de Uso e Responsabilidade](./termos.html).
+- [W3C](https://www.w3.org/) e [WAI](https://www.w3.org/WAI/) (iniciativa de acessibilidade do W3C).
+- [WHATWG HTML Living Standard](https://whatwg.org/) e [Ecma International](https://www.ecma-international.org/) (ECMAScript).
 
----
-
-Desenvolvido por Rafael Martiniano
+© 2026 - Rafael Martiniano | Todos os direitos reservados.

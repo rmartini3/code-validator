@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Termos de uso, responsabilidade, privacidade e limitações do Validador de Códigos.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Termos de Uso e Responsabilidade | Validador de Códigos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="dark">
+    <a class="skip-link" href="#legal-main">Pular para o conteúdo principal</a>
+    <div class="legal-page">
+        <header class="legal-header">
+            <a class="legal-home-link" href="index.html">Voltar ao Validador</a>
+            <a class="legal-brand" href="https://rafael-martiniano.vercel.app/" aria-label="Portfólio de Rafael Martiniano">
+                <img src="logo/logo-rm.png" alt="">
+            </a>
+            <h1>Termos de Uso e Responsabilidade</h1>
+            <p>Validador de Códigos v1.0.0 · Última atualização: 2 de dezembro de 2026</p>
+        </header>
+
+        <main id="legal-main" class="legal-content" tabindex="-1">
+            <p class="legal-intro">Estes termos explicam o funcionamento, o tratamento de dados e os limites da ferramenta. Ao utilizá-la, você concorda em usá-la de forma lícita e responsável.</p>
+
+            <section aria-labelledby="terms-purpose">
+                <h2 id="terms-purpose">1. Finalidade e funcionamento</h2>
+                <p>O Validador de Códigos é uma ferramenta de apoio para análise estática e formatação básica de trechos HTML, CSS e JavaScript. O código fornecido no editor ou em arquivo local não é executado pela aplicação nem enviado a um serviço de validação.</p>
+                <p>A ferramenta não é um ambiente de execução, compilador, serviço de hospedagem, consultoria jurídica nem auditoria profissional de segurança ou acessibilidade.</p>
+            </section>
+
+            <section aria-labelledby="terms-data">
+                <h2 id="terms-data">2. Dados e modo de URL</h2>
+                <ul>
+                    <li>Texto colado, digitado ou lido de um arquivo local é processado no navegador. A aplicação não mantém uma cópia do código em seus servidores.</li>
+                    <li>O modo URL só solicita a raiz ou arquivos HTML da mesma origem, sob as restrições exibidas na interface. Redirecionamentos e origens externas são bloqueados.</li>
+                    <li>Ao usar o modo URL, o servidor que hospeda a página recebe uma requisição HTTP normal e pode registrar dados técnicos da conexão, como endereço IP, horário e caminho solicitado, conforme as próprias práticas e políticas do serviço de hospedagem.</li>
+                    <li>A resposta é tratada como texto para análise. A ferramenta não abre nem executa os scripts da página e não carrega os recursos, links ou imagens referenciados por ela.</li>
+                    <li>Os links externos para referências só são acessados se você decidir abri-los.</li>
+                </ul>
+                <p>Não inclua senhas, tokens, chaves privadas, dados pessoais ou outros segredos no código analisado. Para informações sobre os registros do servidor de hospedagem, consulte a política do respectivo provedor.</p>
+            </section>
+
+            <section aria-labelledby="terms-limits">
+                <h2 id="terms-limits">3. Tecnologias, verificações e limitações</h2>
+                <p>A ferramenta utiliza HTML, CSS e JavaScript no navegador, JSHint para análise estática de JavaScript (configurado até ECMAScript 2020), Prettier para formatação, verificações próprias e heurísticas de detecção de linguagem.</p>
+                <ul>
+                    <li>As verificações de HTML são básicas e não equivalem ao validador oficial do W3C.</li>
+                    <li>A verificação de CSS cobre aspectos limitados, como consistência de indentação; não certifica conformidade com uma especificação CSS.</li>
+                    <li>A análise de JavaScript é estática e depende das regras e opções configuradas. Ela não executa o programa nem prova que o código é seguro ou correto.</li>
+                    <li>Detecção, avisos e sugestões podem gerar falsos positivos ou não identificar determinados problemas. A formatação também pode alterar o texto e deve ser revisada.</li>
+                </ul>
+                <p>Os resultados são informativos e não garantem compatibilidade entre navegadores, conformidade normativa, ausência de vulnerabilidades ou adequação a uma finalidade específica. Confirme os resultados com revisão humana, testes e ferramentas apropriadas ao seu projeto.</p>
+            </section>
+
+            <section aria-labelledby="terms-responsibility">
+                <h2 id="terms-responsibility">4. Responsabilidades de quem utiliza</h2>
+                <p>Você é responsável por:</p>
+                <ul>
+                    <li>ter autorização e direitos para analisar o código ou a página informada;</li>
+                    <li>manter cópias de segurança e revisar alterações feitas pela formatação antes de utilizá-las;</li>
+                    <li>verificar o código, as dependências e os resultados antes de publicar ou usar em produção;</li>
+                    <li>cumprir as leis, licenças e políticas aplicáveis ao conteúdo enviado para análise.</li>
+                </ul>
+                <p>Não use os resultados como única medida de segurança, qualidade, acessibilidade ou conformidade de um sistema.</p>
+            </section>
+
+            <section aria-labelledby="terms-disclaimer">
+                <h2 id="terms-disclaimer">5. Isenção e disponibilidade</h2>
+                <p>A ferramenta é oferecida “como está”, sem garantia de funcionamento ininterrupto, ausência de erros ou resultados completos. Na extensão permitida pela legislação aplicável, Rafael Martiniano não garante que o uso da ferramenta atenderá a requisitos específicos nem que apontará todos os problemas existentes no código.</p>
+                <p>Você toma as decisões de uso, correção e publicação por sua conta e risco. Nada nestes termos exclui direitos que não possam ser afastados pela legislação aplicável.</p>
+                <p>Este texto é informativo e não constitui aconselhamento jurídico. Recomenda-se revisão profissional antes de adotá-lo como instrumento jurídico formal.</p>
+            </section>
+
+            <section aria-labelledby="terms-rights">
+                <h2 id="terms-rights">6. Direitos autorais e componentes de terceiros</h2>
+                <p>Salvo indicação em contrário, a identidade visual e os materiais originais do Validador de Códigos são de Rafael Martiniano. Todos os direitos reservados. Componentes de terceiros, incluindo JSHint e Prettier, permanecem sujeitos às respectivas licenças, disponíveis na pasta <code>vendor/licenses/</code>; estes termos não substituem essas licenças.</p>
+                <p>Os logos W3C e WAI no rodapé são usados como referências clicáveis para seus sites oficiais, conforme a <a href="https://www.w3.org/policies/logos/" target="_blank" rel="noopener noreferrer">política de uso de logos do W3C</a>. A aplicação não é afiliada nem endossada por essas entidades.</p>
+                <p>Marcas e nomes de tecnologias pertencem aos respectivos titulares. A menção a padrões, organizações e ferramentas não implica parceria, aprovação ou certificação.</p>
+            </section>
+
+            <section aria-labelledby="terms-standards">
+                <h2 id="terms-standards">7. Padrões e referências</h2>
+                <p>A aplicação busca práticas compatíveis com tecnologias da Web, mas não é certificada nem endossada pelas organizações abaixo:</p>
+                <ul class="legal-references">
+                    <li><a href="https://www.w3.org/" target="_blank" rel="noopener noreferrer">W3C (World Wide Web Consortium)</a> — padrões e recomendações para a Web.</li>
+                    <li><a href="https://www.w3.org/WAI/" target="_blank" rel="noopener noreferrer">WAI (Web Accessibility Initiative)</a> — iniciativa de acessibilidade do W3C, incluindo materiais e diretrizes WCAG.</li>
+                    <li><a href="https://whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG</a> — especificação HTML Living Standard.</li>
+                    <li><a href="https://www.ecma-international.org/" target="_blank" rel="noopener noreferrer">Ecma International</a> — publicação da especificação ECMAScript, usada pelo JavaScript.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="terms-accessibility">
+                <h2 id="terms-accessibility">8. Acessibilidade</h2>
+                <p>A interface inclui navegação por teclado, foco visível, estrutura semântica, rótulos e adaptação a telas pequenas. Essas medidas são objetivos de projeto, não uma declaração de conformidade WCAG. A aplicação não passou por auditoria formal com tecnologias assistivas; reporte problemas por meio do <a href="https://rafael-martiniano.vercel.app/">portfólio de Rafael Martiniano</a>.</p>
+            </section>
+
+            <section aria-labelledby="terms-changes">
+                <h2 id="terms-changes">9. Atualizações destes termos</h2>
+                <p>Estes termos podem ser atualizados para refletir mudanças na ferramenta, nas tecnologias ou nas exigências aplicáveis. A data no início da página indica a revisão mais recente. O uso continuado após uma atualização representa ciência da versão publicada.</p>
+            </section>
+        </main>
+
+        <footer class="legal-footer">
+            <p>© 2026 - Rafael Martiniano | Todos os direitos reservados.</p>
+            <a href="index.html">Voltar ao Validador de Códigos</a>
+        </footer>
+    </div>
+</body>
+</html>

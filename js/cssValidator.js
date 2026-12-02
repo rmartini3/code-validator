@@ -1,5 +1,3 @@
-// js/validators/cssValidator.js
-
 /**
  * Valida o código CSS com base nas configurações fornecidas.
  * @param {string} code - O código CSS a ser validado.

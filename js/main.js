@@ -2,6 +2,10 @@
 
 import { detectLanguage } from './languageDetector.js';
 import { LanguageTips } from './LanguageTips.js';
+import { validateHtml } from './htmlValidator.js';
+import { validateCss } from './cssValidator.js';
+
+const MAX_CODE_LENGTH = 1024 * 1024;
 
 class App {
     constructor() {
@@ -12,6 +16,10 @@ class App {
             clearResultsButton: document.getElementById('clearButton'),     // Botão "Limpar Resultados"
             formatButton: document.getElementById('formatButton'),
             themeToggleButton: document.getElementById('themeToggle'),
+            helpButton: document.getElementById('helpButton'),
+            helpDialog: document.getElementById('helpDialog'),
+            closeHelpButton: document.getElementById('closeHelp'),
+            closeHelpFooterButton: document.getElementById('closeHelpFooter'),
             examplesButton: document.getElementById('examplesButton'),
             resultsBox: document.getElementById('resultsBox'),
             langIcons: document.querySelectorAll('.sidebar .lang-icon'),
@@ -27,7 +35,6 @@ class App {
             fileInput: document.getElementById('fileInput'),
             sidebar: document.querySelector('.sidebar'),
             sidebarToggleButton: document.getElementById('sidebarToggle'),
-            loaderOverlay: document.getElementById('loader-overlay'),
             urlInput: document.getElementById('urlInput'),
             fetchUrlButton: document.getElementById('fetchUrlButton'),
             checkIndentation: document.getElementById('checkIndentation'),
@@ -40,9 +47,11 @@ class App {
             currentPrimaryLanguage: null,
             currentSecondaryLanguages: [],
             currentUnsupportedLanguage: null,
-            theme: localStorage.getItem('theme') || 'light',
+            manualPrimaryLanguage: null,
+            theme: this._readStorage('theme') || 'dark',
             selectedExampleCode: '',
             currentInputMode: 'code',
+            returnFocusTo: null,
             settings: {
                 checkIndentation: true,
                 checkAccessibility: true,
@@ -69,23 +78,48 @@ class App {
      */
     _loadInitialSettings() {
         document.body.dataset.theme = this.state.theme;
+        this._updateThemeButton();
 
-        // Carregar configurações salvas
-        const savedSettings = JSON.parse(localStorage.getItem('validatorSettings'));
-        if (savedSettings) {
-            this.state.settings = savedSettings;
+        try {
+            const savedSettings = JSON.parse(this._readStorage('validatorSettings') || 'null');
+            if (savedSettings && typeof savedSettings === 'object') {
+                this.state.settings = {
+                    checkIndentation: savedSettings.checkIndentation !== false,
+                    checkAccessibility: savedSettings.checkAccessibility !== false,
+                };
+            }
+        } catch (error) {
+            console.warn('As configurações salvas não puderam ser lidas.', error);
         }
 
         this.nodes.checkIndentation.checked = this.state.settings.checkIndentation;
         this.nodes.checkAccessibility.checked = this.state.settings.checkAccessibility;
+        this.languageTips.getAllExamples().forEach(example => {
+            const option = document.createElement('option');
+            option.value = example.id;
+            option.textContent = example.title;
+            this.nodes.playbookSelect.append(option);
+        });
     }
 
     /**
      * Anexa todos os event listeners aos elementos do DOM.
      */
     _bindEvents() {
-        this.nodes.codeInput.addEventListener('input', this.handleCodeInput.bind(this));
+        this.nodes.codeInput.addEventListener('input', () => this.handleCodeInput({ resetManualOnConflict: true }));
+        this.nodes.langIcons.forEach(icon => {
+            icon.addEventListener('click', () => this.selectLanguage(icon.dataset.lang));
+        });
         this.nodes.themeToggleButton.addEventListener('click', this.toggleTheme.bind(this));
+        this.nodes.helpButton.addEventListener('click', () => this.nodes.helpDialog.showModal());
+        this.nodes.closeHelpButton.addEventListener('click', () => this.nodes.helpDialog.close());
+        this.nodes.closeHelpFooterButton.addEventListener('click', () => this.nodes.helpDialog.close());
+        this.nodes.helpDialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                this.nodes.helpDialog.close();
+            }
+        });
         this.nodes.clearEditorButton.addEventListener('click', this.clearEditor.bind(this));
         this.nodes.clearResultsButton.addEventListener('click', this.clearResults.bind(this));
         this.nodes.runButton.addEventListener('click', this.validateCode.bind(this));
@@ -95,12 +129,14 @@ class App {
         this.nodes.useExampleButton.addEventListener('click', this.useExample.bind(this));
         this.nodes.copyExampleButton.addEventListener('click', this.copyExample.bind(this));
         this.nodes.popupOverlay.addEventListener('click', this.hideExamplesPopup.bind(this));
+        this.nodes.examplesPopup.addEventListener('keydown', this.handlePopupKeydown.bind(this));
 
         this.nodes.tabButtons.forEach(button => {
             button.addEventListener('click', (e) => {
                 const mode = e.currentTarget.dataset.mode;
                 this.switchInputMode(mode);
             });
+            button.addEventListener('keydown', this.handleTabKeydown.bind(this));
         });
 
         // Eventos de Drag and Drop
@@ -117,14 +153,35 @@ class App {
 
         this.nodes.checkIndentation.addEventListener('change', this.handleSettingChange.bind(this));
         this.nodes.checkAccessibility.addEventListener('change', this.handleSettingChange.bind(this));
+        this.nodes.playbookSelect.addEventListener('change', this.loadPlaybook.bind(this));
     }
 
     /**
      * Lida com a entrada de texto no editor de código, disparando a detecção de linguagem.
      */
-    handleCodeInput() {
+    handleCodeInput({ resetManualOnConflict = false } = {}) {
         const code = this.nodes.codeInput.value;
-        const { primary, secondary, unsupported } = detectLanguage(code);
+        if (code.length > MAX_CODE_LENGTH) {
+            this.state.currentPrimaryLanguage = null;
+            this.state.currentSecondaryLanguages = [];
+            this.state.currentUnsupportedLanguage = null;
+            this._updateLanguageUI(null);
+            this._renderMessage('O código excede o limite de 1.048.576 caracteres para análise local.', 'warning');
+            return;
+        }
+        const detection = detectLanguage(code);
+        const hasUnsupportedLanguage = detection.unsupported && detection.unsupported !== 'desconhecida';
+        if (
+            resetManualOnConflict &&
+            this.state.manualPrimaryLanguage &&
+            (hasUnsupportedLanguage ||
+                (detection.primary && detection.primary !== this.state.manualPrimaryLanguage))
+        ) {
+            this.state.manualPrimaryLanguage = null;
+        }
+        const primary = this.state.manualPrimaryLanguage || detection.primary;
+        const secondary = detection.secondary.filter(language => language !== primary);
+        const unsupported = this.state.manualPrimaryLanguage ? null : detection.unsupported;
 
         this.state.currentPrimaryLanguage = primary;
         this.state.currentSecondaryLanguages = secondary;
@@ -134,6 +191,11 @@ class App {
         this._renderDetectionMessage(primary, secondary, unsupported);
     }
 
+    selectLanguage(language) {
+        this.state.manualPrimaryLanguage = language;
+        this.handleCodeInput();
+    }
+
     /**
      * Atualiza o ícone de linguagem ativo na barra lateral.
      * @param {string|null} detectedLang - A linguagem primária detectada ('html', 'css', 'javascript') ou null.
@@ -141,6 +203,7 @@ class App {
     _updateLanguageUI(detectedLang) {
         this.nodes.langIcons.forEach(icon => {
             icon.classList.toggle('active', icon.dataset.lang === detectedLang);
+            icon.setAttribute('aria-pressed', String(icon.dataset.lang === detectedLang));
         });
     }
 
@@ -154,34 +217,34 @@ class App {
         this.clearResults(); // Limpa mensagens anteriores
 
         if (unsupported) {
-            const langName = unsupported === 'desconhecida' ? 'desconhecida' : `<strong>${unsupported}</strong>`;
-            this._renderMessage(`
-                <div class="message-header"><strong>Linguagem Não Suportada</strong></div>
-                <p>Detectamos código que parece ser ${langName}.</p>
-                <p>No momento, nosso validador suporta oficialmente apenas HTML, CSS e JavaScript. A análise pode não ser precisa.</p>
-            `, 'warning');
+            this._renderMessage(
+                `Linguagem não suportada: ${unsupported}. O validador analisa HTML, CSS e JavaScript.`,
+                'warning'
+            );
         } else if (primary) {
-            let message = `<p>Linguagem principal detectada: <strong>${primary.toUpperCase()}</strong>.</p>`;
+            let message = `Linguagem principal detectada: ${primary.toUpperCase()}.`;
             if (secondary.length > 0) {
-                message += `<p>Linguagens secundárias: ${secondary.map(s => `<strong>${s.toUpperCase()}</strong>`).join(', ')}.</p>`;
+                message += ` Linguagens secundárias: ${secondary.map(s => s.toUpperCase()).join(', ')}.`;
             }
             this._renderMessage(message, 'suggestion');
         } else {
-            this._renderMessage('<p>Cole seu código para iniciar a detecção de linguagem.</p>', 'suggestion');
+            this._renderMessage('Cole seu código para iniciar a detecção de linguagem.', 'suggestion');
         }
     }
 
     /**
      * Renderiza uma mensagem genérica no painel de resultados.
-     * @param {string} htmlContent - O conteúdo HTML da mensagem.
+     * @param {string} message - Texto simples exibido sem interpretar HTML.
      * @param {'success'|'error'|'warning'|'suggestion'} type - O tipo da mensagem para estilização.
      */
-    _renderMessage(htmlContent, type) {
-        this.nodes.resultsBox.innerHTML = `
-            <div class="result-item ${type}">
-                ${htmlContent}
-            </div>
-        `;
+    _renderMessage(message, type) {
+        this.nodes.resultsBox.replaceChildren();
+        const item = document.createElement('div');
+        const text = document.createElement('p');
+        item.className = `result-item ${type}`;
+        text.textContent = message;
+        item.append(text);
+        this.nodes.resultsBox.append(item);
     }
 
     /**
@@ -192,23 +255,27 @@ class App {
         const lang = this.state.currentPrimaryLanguage;
 
         if (!lang) {
-            this._renderMessage('<p>Não foi possível detectar a linguagem para validação.</p>', 'error');
+            this._renderMessage('Não foi possível detectar a linguagem para validação.', 'error');
             return;
         }
 
         if (lang === 'javascript') {
-            // JSHINT está disponível globalmente a partir do script no index.html
-            JSHINT(code);
-            const results = JSHINT.data()?.errors; // Usar optional chaining para segurança
+            if (typeof JSHINT !== 'function') {
+                this._renderMessage('O validador JavaScript não foi carregado. Verifique os arquivos da pasta vendor.', 'error');
+                return;
+            }
+            JSHINT(code, { esversion: 11 });
+            const results = JSHINT.data()?.errors?.filter(Boolean);
             this._renderValidationResults(results, lang);
-        } else {
-            // Placeholder para validadores de HTML e CSS
-            this._renderMessage(`<p>A validação para <strong>${lang.toUpperCase()}</strong> ainda não foi implementada nesta nova estrutura.</p>`, 'suggestion');
+        } else if (lang === 'html') {
+            this._renderValidationResults(validateHtml(code, this.state.settings), lang);
+        } else if (lang === 'css') {
+            this._renderValidationResults(validateCss(code, this.state.settings), lang);
         }
     }
 
     /**
-     * Renderiza os resultados da validação do JSHINT no painel de resultados.
+     * Renderiza resultados locais de validação sem interpretar mensagens como HTML.
      * @param {Array|undefined} results - Um array de objetos de erro/aviso do JSHINT.
      * @param {string} lang - A linguagem validada.
      */
@@ -216,27 +283,27 @@ class App {
         this.clearResults();
 
         if (!results || results.length === 0) {
-            this._renderMessage('<p>Ótimo trabalho! Nenhum problema encontrado no seu código JavaScript.</p>', 'success');
+            this._renderMessage(`Nenhum problema encontrado nas verificações disponíveis para ${lang.toUpperCase()}.`, 'success');
             return;
         }
 
-        const resultsHTML = results.map(item => {
-            // JSHINT usa 'W' para warnings e 'E' para errors.
-            const type = item.code && item.code.startsWith('W') ? 'warning' : 'error';
-            return `
-                <div class="result-item ${type}">
-                    <p><strong>[Linha ${item.line}, Col ${item.character}]</strong> ${item.reason}</p>
-                </div>
-            `;
-        }).join('');
-
-        this.nodes.resultsBox.innerHTML = resultsHTML;
+        results.forEach(item => {
+            const type = item.type || (item.code && item.code.startsWith('W') ? 'warning' : 'error');
+            const result = document.createElement('div');
+            const paragraph = document.createElement('p');
+            const location = document.createElement('strong');
+            result.className = `result-item ${type}`;
+            location.textContent = `[Linha ${item.line || 1}, Col ${item.character || 1}] `;
+            paragraph.append(location, document.createTextNode(item.reason || 'Problema identificado.'));
+            result.append(paragraph);
+            this.nodes.resultsBox.append(result);
+        });
     }
 
     /**
      * Formata o código no editor usando Prettier.
      */
-    formatCode() {
+    async formatCode() {
         const code = this.nodes.codeInput.value;
         const lang = this.state.currentPrimaryLanguage;
 
@@ -249,22 +316,27 @@ class App {
         const parser = parserMap[lang];
 
         if (!parser) {
-            this._renderMessage(`<p>A formatação não é suportada para a linguagem detectada (<strong>${lang || 'nenhuma'}</strong>).</p>`, 'warning');
+            this._renderMessage(`A formatação não é suportada para a linguagem detectada (${lang || 'nenhuma'}).`, 'warning');
+            return;
+        }
+
+        if (typeof prettier === 'undefined' || !window.prettierPlugins?.length) {
+            this._renderMessage('O formatador local não foi carregado. Verifique os arquivos da pasta vendor.', 'error');
             return;
         }
 
         try {
-            // Prettier está disponível globalmente a partir do script no index.html
-            const formattedCode = prettier.format(code, {
+            const formattedCode = await prettier.format(code, {
                 parser: parser,
-                plugins: window.prettierPlugins, // Use os plugins preparados no carregamento da página
+                plugins: window.prettierPlugins,
                 tabWidth: 4,
             });
             this.nodes.codeInput.value = formattedCode;
-            this._renderMessage('<p>Código formatado com sucesso!</p>', 'success');
+            this.handleCodeInput();
+            this._renderMessage('Código formatado com sucesso.', 'success');
         } catch (error) {
             console.error('Erro ao formatar o código:', error);
-            this._renderMessage(`<p>Ocorreu um erro ao formatar o código. Verifique se há erros graves de sintaxe.</p><p><strong>Erro:</strong> ${error.message}</p>`, 'error');
+            this._renderMessage(`Não foi possível formatar o código. ${error.message || 'Verifique a sintaxe.'}`, 'error');
         }
     }
 
@@ -273,6 +345,7 @@ class App {
      */
     clearEditor() {
         this.nodes.codeInput.value = '';
+        this.state.manualPrimaryLanguage = null;
         this.handleCodeInput(); // Re-detecta (resultará em mensagem inicial)
     }
 
@@ -280,7 +353,7 @@ class App {
      * Limpa o conteúdo do painel de resultados.
      */
     clearResults() {
-        this.nodes.resultsBox.innerHTML = '';
+        this.nodes.resultsBox.replaceChildren();
     }
 
     /**
@@ -290,7 +363,30 @@ class App {
         const newTheme = this.state.theme === 'dark' ? 'light' : 'dark';
         document.body.dataset.theme = newTheme;
         this.state.theme = newTheme;
-        localStorage.setItem('theme', newTheme);
+        this._updateThemeButton();
+        this._writeStorage('theme', newTheme);
+    }
+
+    _updateThemeButton() {
+        const nextTheme = this.state.theme === 'dark' ? 'claro' : 'escuro';
+        this.nodes.themeToggleButton.setAttribute('aria-label', `Mudar para tema ${nextTheme}`);
+    }
+
+    _readStorage(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (error) {
+            console.warn(`Não foi possível acessar o armazenamento local (${key}).`, error);
+            return null;
+        }
+    }
+
+    _writeStorage(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (error) {
+            console.warn(`Não foi possível salvar no armazenamento local (${key}).`, error);
+        }
     }
 
     /**
@@ -298,32 +394,56 @@ class App {
      */
     showExamplesPopup() {
         const examples = this.languageTips.getAllExamples();
-        let contentHTML = '';
+        const languageNames = { html: 'HTML', css: 'CSS', javascript: 'JavaScript' };
+        this.state.returnFocusTo = document.activeElement;
+        this.nodes.popupContent.replaceChildren();
 
-        for (const lang in examples) {
-            contentHTML += `
-                <div class="example-item" data-lang="${lang}">
-                    <h4>${examples[lang].title}</h4>
-                    <pre><code>${examples[lang].code.substring(0, 100)}...</code></pre>
-                </div>
-            `;
+        for (const language of ['html', 'css', 'javascript']) {
+            const group = document.createElement('section');
+            const heading = document.createElement('h4');
+            group.className = 'example-group';
+            heading.className = 'example-group-heading';
+            heading.textContent = languageNames[language];
+            group.append(heading);
+
+            examples.filter(example => example.language === language).forEach(example => {
+                const item = document.createElement('button');
+                const title = document.createElement('span');
+                const description = document.createElement('span');
+                const preview = document.createElement('code');
+                item.type = 'button';
+                item.className = 'example-item';
+                item.dataset.exampleId = example.id;
+                item.setAttribute('aria-pressed', 'false');
+                title.className = 'example-title';
+                title.textContent = example.title;
+                description.className = 'example-description';
+                description.textContent = example.description;
+                preview.textContent = `${example.code.substring(0, 150)}...`;
+                item.append(title, description, preview);
+                group.append(item);
+            });
+
+            this.nodes.popupContent.append(group);
         }
 
-        this.nodes.popupContent.innerHTML = contentHTML;
         this.nodes.popupOverlay.classList.remove('hidden');
+        this.nodes.examplesPopup.hidden = false;
         this.nodes.examplesPopup.classList.add('visible');
+        this.nodes.examplesPopup.setAttribute('aria-hidden', 'false');
+        this.nodes.closePopupButton.focus();
 
         // Adicionar event listeners para os novos itens
         this.nodes.popupContent.querySelectorAll('.example-item').forEach(item => {
             item.addEventListener('click', (e) => {
-                // Remove a seleção anterior
-                this.nodes.popupContent.querySelector('.example-item.selected')?.classList.remove('selected');
-                // Adiciona a seleção ao item clicado
+                const previousSelection = this.nodes.popupContent.querySelector('.example-item.selected');
+                previousSelection?.classList.remove('selected');
+                previousSelection?.setAttribute('aria-pressed', 'false');
                 const selectedItem = e.currentTarget;
                 selectedItem.classList.add('selected');
-                // Armazena o código do exemplo selecionado
-                const lang = selectedItem.dataset.lang;
-                this.state.selectedExampleCode = this.languageTips.getExample(lang).code;
+                selectedItem.setAttribute('aria-pressed', 'true');
+                const example = this.languageTips.getExample(selectedItem.dataset.exampleId);
+                this.state.selectedExampleCode = example.code;
             });
         });
     }
@@ -334,7 +454,45 @@ class App {
     hideExamplesPopup() {
         this.nodes.popupOverlay.classList.add('hidden');
         this.nodes.examplesPopup.classList.remove('visible');
-        this.state.selectedExampleCode = ''; // Limpa a seleção
+        this.nodes.examplesPopup.hidden = true;
+        this.nodes.examplesPopup.setAttribute('aria-hidden', 'true');
+        this.state.selectedExampleCode = '';
+        if (this.state.returnFocusTo instanceof HTMLElement) {
+            this.state.returnFocusTo.focus();
+        }
+    }
+
+    handlePopupKeydown(event) {
+        if (event.key === 'Escape') {
+            this.hideExamplesPopup();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+        const focusable = [...this.nodes.examplesPopup.querySelectorAll('button:not(:disabled)')];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    handleTabKeydown(event) {
+        const buttons = [...this.nodes.tabButtons];
+        const currentIndex = buttons.indexOf(event.currentTarget);
+        let nextIndex;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons[nextIndex].focus();
+        this.switchInputMode(buttons[nextIndex].dataset.mode);
     }
 
     /**
@@ -343,9 +501,19 @@ class App {
     useExample() {
         if (this.state.selectedExampleCode) {
             this.nodes.codeInput.value = this.state.selectedExampleCode;
+            this.state.manualPrimaryLanguage = null;
             this.hideExamplesPopup();
             this.handleCodeInput(); // Atualiza a detecção de linguagem e a UI
         }
+    }
+
+    loadPlaybook(event) {
+        const example = this.languageTips.getExample(event.currentTarget.value);
+        if (!example) return;
+        this.nodes.codeInput.value = example.code;
+        this.state.manualPrimaryLanguage = null;
+        this.switchInputMode('code');
+        this.handleCodeInput();
     }
 
     /**
@@ -353,13 +521,20 @@ class App {
      */
     copyExample() {
         if (this.state.selectedExampleCode) {
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                this._renderMessage('A cópia não está disponível neste contexto do navegador.', 'warning');
+                return;
+            }
             navigator.clipboard.writeText(this.state.selectedExampleCode).then(() => {
-                const originalText = this.nodes.copyExampleButton.innerHTML;
-                this.nodes.copyExampleButton.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                const originalText = this.nodes.copyExampleButton.textContent;
+                this.nodes.copyExampleButton.textContent = 'Copiado!';
                 setTimeout(() => {
-                    this.nodes.copyExampleButton.innerHTML = originalText;
+                    this.nodes.copyExampleButton.textContent = originalText;
                 }, 2000);
-            }).catch(err => console.error('Falha ao copiar o código: ', err));
+            }).catch(error => {
+                console.error('Falha ao copiar o código: ', error);
+                this._renderMessage('Não foi possível copiar o exemplo. Verifique a permissão da área de transferência.', 'error');
+            });
         }
     }
 
@@ -375,11 +550,14 @@ class App {
         // Atualiza os botões das abas
         this.nodes.tabButtons.forEach(button => {
             button.classList.toggle('active', button.dataset.mode === mode);
+            button.setAttribute('aria-selected', String(button.dataset.mode === mode));
+            button.tabIndex = button.dataset.mode === mode ? 0 : -1;
         });
 
         // Atualiza os painéis de entrada
         this.nodes.inputPanels.forEach(panel => {
             panel.classList.toggle('active', panel.id === `input-mode-${mode}`);
+            panel.setAttribute('aria-hidden', String(panel.id !== `input-mode-${mode}`));
         });
     }
 
@@ -419,10 +597,12 @@ class App {
      * @param {Event} event
      */
     handleFileInputChange(event) {
-        const files = event.target.files;
+        const input = event.currentTarget;
+        const files = input.files;
         if (files.length > 0) {
             this._handleFile(files[0]);
         }
+        input.value = '';
     }
 
     /**
@@ -430,15 +610,29 @@ class App {
      * @param {File} file - O arquivo a ser processado.
      */
     _handleFile(file) {
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                this.nodes.codeInput.value = e.target.result;
-                this.switchInputMode('code'); // Muda para a aba do editor para mostrar o conteúdo
-                this.handleCodeInput(); // Dispara a detecção de linguagem
-            };
-            reader.readAsText(file);
+        if (!file) return;
+        if (!/\.(html?|css|m?js|txt)$/i.test(file.name)) {
+            this._renderMessage('Tipo de arquivo não suportado. Selecione HTML, CSS, JavaScript ou texto puro.', 'warning');
+            return;
         }
+        if (file.size > 1024 * 1024) {
+            this._renderMessage('O arquivo excede o limite de 1 MB.', 'warning');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result !== 'string') {
+                this._renderMessage('Não foi possível ler o conteúdo do arquivo como texto.', 'error');
+                return;
+            }
+            this.nodes.codeInput.value = reader.result;
+            this.state.manualPrimaryLanguage = null;
+            this.switchInputMode('code');
+            this.handleCodeInput();
+        };
+        reader.onerror = () => this._renderMessage('Falha ao ler o arquivo selecionado.', 'error');
+        reader.readAsText(file);
     }
 
     /**
@@ -447,63 +641,117 @@ class App {
     toggleSidebar() {
         this.nodes.sidebar.classList.toggle('collapsed');
         const isCollapsed = this.nodes.sidebar.classList.contains('collapsed');
-        this.nodes.sidebarToggleButton.querySelector('i').className = isCollapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
+        this.nodes.sidebarToggleButton.querySelector('#sidebarToggleIcon').setAttribute(
+            'd',
+            isCollapsed ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'
+        );
+        this.nodes.sidebarToggleButton.setAttribute(
+            'aria-label',
+            isCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'
+        );
+        this.nodes.sidebarToggleButton.setAttribute('aria-expanded', String(!isCollapsed));
     }
 
-    /**
-     * Mostra a tela de carregamento (spinner).
-     */
-    _showLoader() {
-        this.nodes.loaderOverlay.classList.remove('hidden');
-    }
-
-    /**
-     * Esconde a tela de carregamento.
-     */
-    _hideLoader() {
-        this.nodes.loaderOverlay.classList.add('hidden');
-    }
-
-    /**
-     * Simula a busca do conteúdo de uma URL.
-     */
-    fetchUrlContent() {
-        const url = this.nodes.urlInput.value.trim();
-        if (!url) {
-            this._renderMessage('<p>Por favor, insira uma URL válida.</p>', 'warning');
-            this.switchInputMode('code');
+    async fetchUrlContent() {
+        const value = this.nodes.urlInput.value.trim();
+        if (!value) {
+            this._renderMessage('Informe o endereço de uma página HTML deste domínio.', 'warning');
             return;
         }
 
-        this._showLoader();
+        let target;
+        try {
+            target = new URL(value, window.location.href);
+        } catch {
+            this._renderMessage('O endereço informado não é uma URL válida.', 'warning');
+            return;
+        }
 
-        // --- Simulação de Fetch devido a restrições de CORS ---
-        // Em um ambiente real, isso seria feito por um back-end (proxy)
-        // para evitar problemas de Cross-Origin.
+        const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+        const isHtmlPage = target.pathname === '/' || /\.html?$/i.test(target.pathname);
+        if (
+            target.origin !== window.location.origin ||
+            !isHtmlPage ||
+            target.search ||
+            target.hash ||
+            target.username ||
+            target.password
+        ) {
+            this._renderMessage(
+                'Por segurança, só são aceitas páginas HTML deste mesmo domínio, sem parâmetros ou redirecionamentos. Para outro site, cole o código-fonte ou carregue um arquivo.',
+                'warning'
+            );
+            return;
+        }
 
-        setTimeout(() => {
-            if (url === 'https://example.com') {
-                const exampleHtml = `<!DOCTYPE html>
-<html>
-<head>
-    <title>Example Domain</title>
-</head>
-<body>
-    <div>
-        <h1>Example Domain</h1>
-        <p>This domain is for use in illustrative examples in documents.</p>
-    </div>
-</body>
-</html>`;
-                this.nodes.codeInput.value = exampleHtml;
-                this.handleCodeInput();
-                this.switchInputMode('code');
-            } else {
-                this._renderMessage('<p><strong>Falha na Busca:</strong> Devido a restrições de segurança do navegador (CORS), apenas a URL <code>https://example.com</code> pode ser "buscada" nesta demonstração front-end.</p>', 'error');
-                this.switchInputMode('code');
+        if (window.location.protocol !== 'https:' && !isLocalHost) {
+            this._renderMessage('O carregamento por URL exige HTTPS. O editor e o upload local continuam disponíveis.', 'warning');
+            return;
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(target.href, {
+                method: 'GET',
+                mode: 'same-origin',
+                credentials: 'same-origin',
+                redirect: 'error',
+                headers: { Accept: 'text/html' },
+                signal: controller.signal,
+            });
+
+            if (!response.ok) {
+                throw new Error(`O servidor respondeu com status ${response.status}.`);
             }
-            this._hideLoader();
-        }, 1500); // Simula um atraso de rede
+
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.toLowerCase().includes('text/html')) {
+                throw new Error('O endereço não retornou um documento HTML.');
+            }
+
+            const source = await this._readResponseTextLimited(response);
+            this.nodes.codeInput.value = source;
+            this.state.manualPrimaryLanguage = null;
+            this.switchInputMode('code');
+            this.handleCodeInput();
+        } catch (error) {
+            console.warn('Não foi possível carregar o código-fonte pela URL.', error);
+            const message = error?.name === 'AbortError'
+                ? 'A leitura da página excedeu o tempo limite de 8 segundos.'
+                : error?.message || 'Ocorreu uma falha inesperada durante a leitura.';
+            this._renderMessage(`Não foi possível carregar a fonte HTML. ${message}`, 'error');
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    async _readResponseTextLimited(response) {
+        const declaredLength = Number(response.headers.get('content-length'));
+        if (declaredLength > MAX_CODE_LENGTH) {
+            throw new Error('A página excede o limite de 1 MB.');
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) {
+            throw new Error('O navegador não oferece suporte à leitura limitada da resposta.');
+        }
+
+        const decoder = new TextDecoder();
+        const chunks = [];
+        let bytesRead = 0;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            bytesRead += value.byteLength;
+            if (bytesRead > MAX_CODE_LENGTH) {
+                await reader.cancel();
+                throw new Error('A página excede o limite de 1 MB.');
+            }
+            chunks.push(decoder.decode(value, { stream: true }));
+        }
+        chunks.push(decoder.decode());
+        return chunks.join('');
     }
 
     /**
@@ -514,7 +762,7 @@ class App {
         const { id, checked } = event.target;
         if (this.state.settings.hasOwnProperty(id)) {
             this.state.settings[id] = checked;
-            localStorage.setItem('validatorSettings', JSON.stringify(this.state.settings));
+            this._writeStorage('validatorSettings', JSON.stringify(this.state.settings));
         }
     }
 }
@@ -523,13 +771,9 @@ class App {
  * Garante que o DOM esteja carregado antes de instanciar a aplicação.
  */
 document.addEventListener('DOMContentLoaded', () => {
-    // Certifique-se de que JSHINT e Prettier estejam carregados antes de instanciar o App
-    // Isso pode ser feito com um loader ou verificações mais robustas em um projeto maior.
-    // Por enquanto, assumimos que os scripts no index.html já foram carregados.
-    window.prettierPlugins = [
-        window.prettierPlugins.html,
-        window.prettierPlugins.babel,
-        window.prettierPlugins.postcss
-    ];
+    const registeredPlugins = window.prettierPlugins;
+    window.prettierPlugins = Array.isArray(registeredPlugins)
+        ? registeredPlugins
+        : [registeredPlugins?.html, registeredPlugins?.babel, registeredPlugins?.estree, registeredPlugins?.postcss].filter(Boolean);
     new App();
 });

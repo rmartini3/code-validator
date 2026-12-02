@@ -4,115 +4,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Uma ferramenta de desenvolvedor para validar e analisar código com uma interface moderna e responsiva.">
-    <title>Dev Validator - Análise de Código</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="application-version" content="1.0.0">
+    <meta name="description" content="Analise e formate HTML, CSS e JavaScript no navegador, sem executar o código.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Validador de Códigos v1.0.0</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Font Awesome é mantido para ícones que não foram substituídos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" integrity="sha512-xh6O/CkQoPOWDdYTDqeRdPCVd1SpvCA9XXcUnZS2FmJNp1coAFzvtCN9BmamE+4aHK8yyUHUSCcJHgXloTyT2A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
-<body>
-    <div id="loader-overlay" class="loader-overlay hidden">
-        <div class="spinner"></div>
-    </div>
-
+<body data-theme="dark">
+    <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
     <div class="app-container">
         <header class="app-header">
-            <div class="logo">
-                <svg class="logo-svg" width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M25 83.3333V16.6667H36.6667V37.5H54.1667C63.4167 37.5 70.8333 44.9167 70.8333 54.1667C70.8333 63.4167 63.4167 70.8333 54.1667 70.8333H36.6667V83.3333H25Z" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M54.1667 70.8333V83.3333L75 70.8333V58.3333L54.1667 70.8333Z" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M36.6667 59.1667H54.1667" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <h1>Validador de Códigos</h1>
-            </div>
+            <a class="brand-link" href="https://rafael-martiniano.vercel.app/" aria-label="Portfólio de Rafael Martiniano">
+                <img class="logo-image" src="logo/logo-rm.png" alt="">
+            </a>
+            <h1 class="app-title">Validador de Códigos</h1>
             <div class="header-actions">
-                <button id="themeToggle" class="btn-icon" aria-label="Alternar Tema">
-                    <i class="fas fa-sun"></i>
+                <button id="helpButton" class="btn-icon" type="button" aria-label="Abrir ajuda e perguntas frequentes" aria-haspopup="dialog" aria-controls="helpDialog" title="Ajuda">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1-1.9 1.4-1.9 3"></path>
+                        <path d="M12 17h.01"></path>
+                    </svg>
+                </button>
+                <button id="themeToggle" class="btn-icon" type="button" aria-label="Mudar para tema claro" title="Mudar tema">
+                    <svg class="theme-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path class="moon-icon" d="M20.2 15.7A8.5 8.5 0 0 1 8.3 3.8 8.5 8.5 0 1 0 20.2 15.7Z"></path>
+                        <g class="sun-icon">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+                        </g>
+                    </svg>
                 </button>
             </div>
         </header>
 
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Seleção de linguagem">
+            <nav id="languageNavigation" aria-label="Linguagens suportadas">
             <ul class="language-list">
                 <li>
-                    <button class="lang-icon" data-lang="html" aria-label="HTML">
-                        <i class="fa-brands fa-html5"></i>
+                    <button type="button" class="lang-icon" data-lang="html" aria-label="Selecionar HTML" aria-pressed="false">
+                        <span class="lang-mark" aria-hidden="true">&lt;/&gt;</span>
                         <span>HTML</span>
                     </button>
                 </li>
                 <li>
-                    <button class="lang-icon" data-lang="css" aria-label="CSS">
-                        <i class="fa-brands fa-css3-alt"></i>
+                    <button type="button" class="lang-icon" data-lang="css" aria-label="Selecionar CSS" aria-pressed="false">
+                        <span class="lang-mark" aria-hidden="true">#</span>
                         <span>CSS</span>
                     </button>
                 </li>
                 <li>
-                    <button class="lang-icon" data-lang="javascript" aria-label="JavaScript">
-                        <i class="fa-brands fa-js"></i>
+                    <button type="button" class="lang-icon" data-lang="javascript" aria-label="Selecionar JavaScript" aria-pressed="false">
+                        <span class="lang-mark" aria-hidden="true">JS</span>
                         <span>JavaScript</span>
                     </button>
                 </li>
             </ul>
-            <button id="sidebarToggle" class="btn-icon sidebar-toggle" aria-label="Recolher Barra Lateral">
-                <i class="fas fa-chevron-left"></i>
+            </nav>
+            <button id="sidebarToggle" class="btn-icon sidebar-toggle" type="button" aria-label="Recolher barra lateral" aria-controls="languageNavigation" aria-expanded="true">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path id="sidebarToggleIcon" d="m15 18-6-6 6-6"></path>
+                </svg>
             </button>
         </aside>
 
-        <main class="main-content">
+        <main id="main-content" class="main-content" tabindex="-1">
+            <h2 class="sr-only">Área de validação de código</h2>
             <div class="editor-panel">
                 <div class="editor-header">
-                    <div class="input-mode-tabs">
-                        <button class="tab-btn active" data-mode="code">Editor</button>
-                        <button class="tab-btn" data-mode="upload">Upload</button>
-                        <button class="tab-btn" data-mode="url">URL</button>
-                        <button class="tab-btn" data-mode="settings"><i class="fas fa-cog"></i> Configurações</button>
+                    <div class="input-mode-tabs" role="tablist" aria-label="Modo de entrada">
+                        <button id="tab-code" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="input-mode-code" tabindex="0" data-mode="code">Editor</button>
+                        <button id="tab-upload" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="input-mode-upload" tabindex="-1" data-mode="upload">Upload</button>
+                        <button id="tab-url" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="input-mode-url" tabindex="-1" data-mode="url">URL</button>
+                        <button id="tab-settings" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="input-mode-settings" tabindex="-1" data-mode="settings">Configurações</button>
                     </div>
                     <div class="editor-actions">
-                        <button id="runButton" class="btn-primary">
+                        <button id="runButton" class="btn-primary" type="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                             Validar Código
                         </button>
-                        <button id="formatButton" class="btn-secondary">
+                        <button id="formatButton" class="btn-secondary" type="button" title="Prettier formata o texto; não executa nem substitui a validação">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                            Embelezar
+                            Formatar
                         </button>
-                        <button id="examplesButton" class="btn-secondary">
+                        <button id="examplesButton" class="btn-secondary" type="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                             Exemplos
                         </button>
-                        <button id="clearEditorButton" class="btn-secondary">
+                        <button id="clearEditorButton" class="btn-secondary" type="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                             Limpar
                         </button>
                     </div>
                 </div>
-                <div id="input-mode-code" class="input-mode-panel active">
-                    <textarea id="codeInput" placeholder="Cole seu código aqui..."></textarea>
+                <p class="privacy-note">O código digitado ou carregado localmente é analisado neste navegador, sem execução ou envio pela ferramenta.</p>
+                <div id="input-mode-code" class="input-mode-panel active" role="tabpanel" aria-labelledby="tab-code" aria-hidden="false">
+                    <label class="sr-only" for="codeInput">Código para validação</label>
+                    <textarea id="codeInput" placeholder="Cole seu código aqui..." spellcheck="false"></textarea>
                 </div>
-                <div id="input-mode-upload" class="input-mode-panel">
-                    <div id="dropZone" class="drop-zone">
-                        <i class="fas fa-file-upload"></i>
+                <div id="input-mode-upload" class="input-mode-panel" role="tabpanel" aria-labelledby="tab-upload" aria-hidden="true">
+                    <section id="dropZone" class="drop-zone" aria-label="Carregar arquivo local">
+                        <svg class="upload-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4m0 0L7 9m5-5 5 5"></path>
+                            <path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"></path>
+                        </svg>
                         <p>Arraste e solte um arquivo aqui</p>
                         <span>ou</span>
-                        <label for="fileInput" class="btn-secondary">Selecione um arquivo</label>
-                        <input type="file" id="fileInput" class="file-input" hidden>
-                    </div>
+                        <input type="file" id="fileInput" class="file-input" accept=".html,.htm,.css,.js,.mjs,.txt">
+                        <label for="fileInput" class="btn-secondary file-select-button">Selecione um arquivo</label>
+                        <p class="upload-limit">Arquivos de texto até 1 MB. O conteúdo é lido somente neste navegador.</p>
+                    </section>
                 </div>
-                <div id="input-mode-url" class="input-mode-panel">
+                <div id="input-mode-url" class="input-mode-panel" role="tabpanel" aria-labelledby="tab-url" aria-hidden="true">
                     <div class="url-input-container">
-                        <p class="panel-description">Insira a URL de um site para carregar seu código-fonte.</p>
+                        <p class="panel-description">Carregue a raiz do domínio ou um arquivo .htm/.html da mesma origem, sem parâmetros ou fragmentos.</p>
                         <div class="url-input-group">
-                            <label for="urlInput" class="sr-only">URL do site</label>
-                            <input type="url" id="urlInput" placeholder="https://example.com" inputmode="url">
-                            <button id="fetchUrlButton" class="btn-secondary">Buscar</button>
+                            <label for="urlInput" class="sr-only">URL da página HTML no mesmo domínio</label>
+                            <input type="url" id="urlInput" placeholder="https://seu-dominio.com/pagina.html" inputmode="url" autocomplete="url">
+                            <button id="fetchUrlButton" class="btn-secondary" type="button">Carregar fonte</button>
                         </div>
-                        <p class="disclaimer">Nota: A busca de URL é simulada no front-end. Apenas 'https://example.com' retornará um conteúdo de exemplo devido a restrições de CORS.</p>
+                        <p class="disclaimer">Por segurança, URLs externas e redirecionamentos são bloqueados. Para outro domínio, cole o código-fonte ou carregue um arquivo. A página nunca é aberta nem executada.</p>
                     </div>
                 </div>
-                <div id="input-mode-settings" class="input-mode-panel">
+                <div id="input-mode-settings" class="input-mode-panel" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true">
                     <div class="settings-container">
                         <h2>Opções de Validação</h2>
                         <div class="setting-item">
@@ -144,14 +158,21 @@
             </div>
             <section class="results-panel">
                 <div class="output-panel panel">
-                    <h3><i class="fas fa-clipboard-check"></i> Resultados da Validação</h3>
-                    <div id="resultsBox" class="results-box">
+                    <h2>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"></path>
+                            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                            <path d="m8 13 2 2 5-5"></path>
+                        </svg>
+                        Resultados da Validação
+                    </h2>
+                    <div id="resultsBox" class="results-box" role="status" aria-live="polite" aria-atomic="false">
                         <div id="errorsContent" class="result-category"></div>
                         <div id="warningsContent" class="result-category"></div>
                         <div id="suggestionsContent" class="result-category"></div>
                     </div>
                     <div class="results-actions mt-10">
-                        <button id="clearButton" class="btn-secondary">
+                        <button id="clearButton" class="btn-secondary" type="button">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5v3h3M21.5 21.5v-3h-3M12 22a10 10 0 0 0 9.19-14.83l-1.32 1.32A8 8 0 1 1 8.13 8.13l1.32-1.32A10 10 0 0 0 12 22z"></path></svg>
                             Limpar Resultados
                         </button>
@@ -161,37 +182,105 @@
         </main>
 
         <footer class="app-footer">
-            <div class="footer-brand">
-                <svg class="logo-svg-footer" width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M25 83.3333V16.6667H36.6667V37.5H54.1667C63.4167 37.5 70.8333 44.9167 70.8333 54.1667C70.8333 63.4167 63.4167 70.8333 54.1667 70.8333H36.6667V83.3333H25Z" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path><path d="M54.1667 70.8333V83.3333L75 70.8333V58.3333L54.1667 70.8333Z" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path><path d="M36.6667 59.1667H54.1667" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <span>Desenvolvido por <strong>Rafael Martiniano</strong></span>
+            <div class="footer-credit">
+                <a class="footer-brand" href="https://rafael-martiniano.vercel.app/" target="_blank" rel="noopener noreferrer">
+                    <img class="footer-logo-image" src="logo/logo-rm.png" alt="">
+                    <span>Desenvolvido por <strong>Rafael Martiniano</strong></span>
+                </a>
+                <p class="copyright">
+                    <span>Versão 1.0.0</span>
+                    <span aria-hidden="true">|</span>
+                    <span>© 2026 - Rafael Martiniano | Todos os direitos reservados.</span>
+                </p>
             </div>
-            <div class="footer-links">
-                <span>Um projeto open-source inspirado nos padrões</span>
-                <a href="https://www.w3.org/" target="_blank" rel="noopener noreferrer">W3C</a>
-                <span>&</span>
-                <a href="https://www.w3.org/WAI/" target="_blank" rel="noopener noreferrer">WAI</a>
-            </div>
+            <nav class="footer-links" aria-label="Termos e referências">
+                <a href="termos.html">Termos de Uso e Responsabilidade</a>
+                <span aria-hidden="true">|</span>
+                <a href="https://github.com/rmartini3/code-validator" target="_blank" rel="noopener noreferrer">Repositório</a>
+                <span aria-hidden="true">|</span>
+                <span>Referências:</span>
+                <a class="standards-logo-link" href="https://www.w3.org/" target="_blank" rel="noopener noreferrer" aria-label="Logotipo do W3C, Consórcio da World Wide Web">
+                    <img class="standards-logo w3c-logo" src="logo/w3c.svg" alt="" width="46" height="46">
+                </a>
+                <a class="standards-logo-link" href="https://www.w3.org/WAI/" target="_blank" rel="noopener noreferrer" aria-label="Logotipo da WAI, Iniciativa de Acessibilidade na Web do W3C">
+                    <img class="standards-logo wai-logo" src="logo/wai.svg" alt="" width="125">
+                </a>
+            </nav>
         </footer>
     </div>
 
     <div id="popupOverlay" class="popup-overlay hidden"></div>
-    <div id="examplesPopup" class="popup">
+    <div id="examplesPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-hidden="true" hidden>
         <div class="popup-header">
             <h3 id="popupTitle">Exemplos</h3>
-            <button id="closePopup" class="btn-icon">&times;</button>
+            <button id="closePopup" class="btn-icon" type="button" aria-label="Fechar exemplos">&times;</button>
         </div>
         <div id="popupContent" class="popup-content"></div>
         <div id="popupActions" class="popup-actions">
-            <button id="copyExample" class="btn-secondary"><i class="fas fa-copy"></i> Copiar</button>
-            <button id="useExample" class="btn-primary"><i class="fas fa-paste"></i> Usar</button>
+            <button id="copyExample" class="btn-secondary" type="button">Copiar</button>
+            <button id="useExample" class="btn-primary" type="button">Usar</button>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js" integrity="sha512-QEWHGkUfI/yB1VlG9XyI2m/3Cj9QAAjjugZ2j02ZpXb8LqjG8yIAY06j6I7p2jS19P6VjP0T1J6aE/6yI293Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>
-    <script src="https://unpkg.com/prettier@2.8.8/parser-html.js"></script>
-    <script src="https://unpkg.com/prettier@2.8.8/parser-babel.js"></script>
-    <script src="https://unpkg.com/prettier@2.8.8/parser-postcss.js"></script>
+    <dialog id="helpDialog" class="popup help-dialog" aria-labelledby="helpTitle" aria-describedby="helpIntro">
+        <div class="popup-header">
+            <h2 id="helpTitle">Ajuda e perguntas frequentes</h2>
+            <button id="closeHelp" class="btn-icon" type="button" aria-label="Fechar ajuda">&times;</button>
+        </div>
+        <div class="popup-content faq-content">
+            <section class="help-start" aria-labelledby="helpStartTitle">
+                <h3 id="helpStartTitle">Comece em três passos</h3>
+                <ol id="helpIntro">
+                    <li>Cole o código no editor, selecione um arquivo ou use a URL permitida.</li>
+                    <li>Confira a linguagem detectada; selecione HTML, CSS ou JavaScript manualmente se o trecho for ambíguo.</li>
+                    <li>Escolha <strong>Validar Código</strong> para ver os apontamentos. <strong>Formatar</strong> apenas reorganiza o texto.</li>
+                </ol>
+            </section>
+            <h3 class="faq-heading">Perguntas frequentes</h3>
+            <details>
+                <summary>Meu código é enviado ou executado?</summary>
+                <p>O código digitado ou carregado localmente é analisado e formatado neste navegador, sem ser enviado pela ferramenta. O código nunca é executado. No modo URL, o navegador faz uma requisição à mesma origem para obter o texto; o servidor dessa origem pode registrar a requisição.</p>
+            </details>
+            <details>
+                <summary>Como funciona a análise por URL?</summary>
+                <p>Por segurança, só aceitamos a raiz do domínio ou caminhos .htm/.html da mesma origem, sem parâmetros, fragmentos ou redirecionamentos. O conteúdo é lido como texto; scripts, imagens e links da página não são abertos. URLs de outros domínios devem ser analisadas por meio do código-fonte colado ou de um arquivo local. Consulte os <a href="termos.html">Termos de Uso e Responsabilidade</a>.</p>
+            </details>
+            <details>
+                <summary>Posso usar a ferramenta sem internet?</summary>
+                <p>Sim. O editor, o upload, os validadores e o formatador usam arquivos locais do projeto. O modo URL exige que a página de origem esteja disponível no mesmo domínio.</p>
+            </details>
+            <details>
+                <summary>O que a validação verifica e quais são os limites?</summary>
+                <p>JavaScript recebe análise estática com JSHint; HTML recebe verificações básicas de acessibilidade; CSS recebe uma verificação de indentação. A detecção de linguagem é heurística. Os resultados podem conter falsos positivos ou deixar problemas passar; não substituem revisão, testes, auditoria de acessibilidade nem validadores de conformidade.</p>
+            </details>
+            <details>
+                <summary>O que significam os resultados?</summary>
+                <p>Erros indicam problemas detectados pelas verificações disponíveis; avisos e sugestões apontam itens para revisão. Leia o contexto no seu código e confirme cada recomendação antes de aplicá-la.</p>
+            </details>
+            <details>
+                <summary>O que faz o botão “Formatar”?</summary>
+                <p>Prettier reorganiza a formatação do texto no editor. Isso não valida a qualidade nem executa o código. O editor é alterado; mantenha uma cópia se quiser preservar a formatação original.</p>
+            </details>
+            <details>
+                <summary>Quais arquivos posso carregar?</summary>
+                <p>Arquivos .html, .htm, .css, .js, .mjs e .txt de até 1 MB. O conteúdo é lido como texto neste navegador.</p>
+            </details>
+            <details>
+                <summary>A interface garante conformidade com WCAG ou W3C?</summary>
+                <p>Não. A interface busca seguir práticas de acessibilidade, mas não passou por uma auditoria formal nem representa certificação ou endosso do W3C/WAI. Consulte a declaração e as referências nos Termos de Uso.</p>
+            </details>
+        </div>
+        <div class="popup-actions">
+            <button id="closeHelpFooter" class="btn-primary" type="button">Entendi</button>
+        </div>
+    </dialog>
+
+    <script src="vendor/jshint/jshint.min.js"></script>
+    <script src="vendor/prettier/standalone.js"></script>
+    <script src="vendor/prettier/plugins/html.js"></script>
+    <script src="vendor/prettier/plugins/babel.js"></script>
+    <script src="vendor/prettier/plugins/estree.js"></script>
+    <script src="vendor/prettier/plugins/postcss.js"></script>
     <script src="js/main.js" type="module"></script>
 </body>
 </html>
